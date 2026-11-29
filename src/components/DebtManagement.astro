@@ -8,136 +8,39 @@ interface Props {
 const { locale = DEFAULT_LOCALE } = Astro.props;
 ---
 
-<div class="space-y-6">
-  <!-- Debt Header & Strategy Controls -->
-  <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xs space-y-5">
-    <div class="border-b border-slate-100 dark:border-slate-800 pb-4">
-      <div class="flex items-center gap-2">
-        <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100 font-['Outfit',sans-serif] flex items-center gap-2">
-          <span>💳</span> {t('debt.title', locale)}
-        </h2>
-        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 uppercase tracking-wider">
-          {t('debt.badge', locale)}
-        </span>
-      </div>
-      <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">
+<div class="space-y-5">
+  <!-- Compact Debt Header, KPIs & Acceleration Controls -->
+  <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xs space-y-4">
+    <div class="border-b border-slate-100 dark:border-slate-800 pb-3">
+      <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100 font-['Outfit',sans-serif] flex items-center gap-2">
+        <span>💳</span> {t('debt.title', locale)}
+      </h2>
+      <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
         {t('debt.subtitle', locale)}
       </p>
     </div>
 
-    <!-- Financial Payoff Models: Vertical Tabs Layout -->
-    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
-      <!-- Left Column: Vertical Tabs Selector (md:col-span-5) -->
-      <div class="md:col-span-5 flex flex-col gap-2" role="tablist" aria-label="Debt payoff financial models">
-        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-0.5 flex items-center justify-between">
-          <span>{t('debt.modelsHeading', locale)}</span>
-          <span class="text-[10px] font-normal text-slate-500 dark:text-slate-400 lowercase">{t('debt.modelsSub', locale)}</span>
-        </div>
-
-        <!-- Vertical Tab 1: Avalanche -->
-        <button
-          type="button"
-          id="btn-strat-avalanche"
-          data-strategy="avalanche"
-          role="tab"
-          aria-selected="true"
-          class="debt-strat-btn active w-full text-left p-3 rounded-xl border transition-all cursor-pointer flex items-start gap-3 bg-emerald-50/90 dark:bg-emerald-950/60 border-emerald-500 dark:border-emerald-600 text-emerald-950 dark:text-emerald-200 shadow-2xs"
-        >
-          <div class="w-8 h-8 rounded-lg bg-emerald-100/80 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 flex items-center justify-center font-bold text-base shrink-0 mt-0.5">
-            ⚡
-          </div>
-          <div class="flex-1 min-w-0">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold font-['Outfit',sans-serif] text-slate-900 dark:text-slate-100 strat-title">{t('debt.avalancheTitle', locale)}</span>
-              <span class="strat-badge px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-emerald-200/60 dark:bg-emerald-800/80 text-emerald-900 dark:text-emerald-200">{t('debt.activeBadge', locale)}</span>
-            </div>
-            <p class="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5 line-clamp-1 strat-subtitle">{t('debt.avalancheSub', locale)}</p>
-            <div class="text-[10px] text-emerald-700 dark:text-emerald-400 font-medium mt-1">{t('debt.avalancheDesc', locale)}</div>
-          </div>
-        </button>
-
-        <!-- Vertical Tab 2: Snowball -->
-        <button
-          type="button"
-          id="btn-strat-snowball"
-          data-strategy="snowball"
-          role="tab"
-          aria-selected="false"
-          class="debt-strat-btn w-full text-left p-3 rounded-xl border transition-all cursor-pointer flex items-start gap-3 bg-slate-50/70 dark:bg-slate-800/60 hover:bg-slate-100/80 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300"
-        >
-          <div class="w-8 h-8 rounded-lg bg-slate-200/80 dark:bg-slate-700/80 text-slate-700 dark:text-slate-300 flex items-center justify-center font-bold text-base shrink-0 mt-0.5">
-            ❄️
-          </div>
-          <div class="flex-1 min-w-0">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold font-['Outfit',sans-serif] text-slate-900 dark:text-slate-100 strat-title">{t('debt.snowballTitle', locale)}</span>
-              <span class="strat-badge hidden px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-emerald-200/60 dark:bg-emerald-800/80 text-emerald-900 dark:text-emerald-200">{t('debt.activeBadge', locale)}</span>
-            </div>
-            <p class="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5 line-clamp-1 strat-subtitle">{t('debt.snowballSub', locale)}</p>
-            <div class="text-[10px] text-slate-500 dark:text-slate-400 font-medium mt-1">{t('debt.snowballDesc', locale)}</div>
-          </div>
-        </button>
-
-        <!-- Vertical Tab 3: Cash Flow / FOIR Relief -->
-        <button
-          type="button"
-          id="btn-strat-foir"
-          data-strategy="foir"
-          role="tab"
-          aria-selected="false"
-          class="debt-strat-btn w-full text-left p-3 rounded-xl border transition-all cursor-pointer flex items-start gap-3 bg-slate-50/70 dark:bg-slate-800/60 hover:bg-slate-100/80 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300"
-        >
-          <div class="w-8 h-8 rounded-lg bg-slate-200/80 dark:bg-slate-700/80 text-slate-700 dark:text-slate-300 flex items-center justify-center font-bold text-base shrink-0 mt-0.5">
-            🚀
-          </div>
-          <div class="flex-1 min-w-0">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold font-['Outfit',sans-serif] text-slate-900 dark:text-slate-100 strat-title">{t('debt.customTitle', locale)}</span>
-              <span class="strat-badge hidden px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-emerald-200/60 dark:bg-emerald-800/80 text-emerald-900 dark:text-emerald-200">{t('debt.activeBadge', locale)}</span>
-            </div>
-            <p class="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5 line-clamp-1 strat-subtitle">{t('debt.customSub', locale)}</p>
-            <div class="text-[10px] text-slate-500 dark:text-slate-400 font-medium mt-1">{t('debt.customDesc', locale)}</div>
-          </div>
-        </button>
-      </div>
-
-      <!-- Right Column: Dynamic Model Recommendation & Details Card (md:col-span-7) -->
-      <div class="md:col-span-7 flex flex-col">
-        <div id="debt-strategy-recommendation" class="h-full p-4 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-xs text-emerald-950 dark:text-emerald-200 flex flex-col justify-between space-y-3">
-          <div class="flex items-start gap-2.5">
-            <span class="text-lg shrink-0">💡</span>
-            <div>
-              <strong class="text-slate-900 dark:text-slate-100 block font-bold">{t('debt.avalancheTitle', locale)}</strong>
-              <p class="text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed text-[11px] sm:text-xs">
-                {t('debt.avalancheDesc', locale)}
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <!-- 4 Debt KPI Cards -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-      <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-1">
+      <div class="p-3.5 sm:p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-1">
         <div class="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">{t('debt.totalDebt', locale)}</div>
         <div id="stat-total-debt" class="text-xl sm:text-2xl font-bold font-mono text-slate-900 dark:text-slate-100">$0</div>
         <div class="text-[11px] text-slate-600 dark:text-slate-400"><span id="debt-item-count">0</span> {t('debt.accounts', locale)}</div>
       </div>
 
-      <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-1">
+      <div class="p-3.5 sm:p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-1">
         <div class="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">{t('debt.monthlyEmi', locale)}</div>
         <div id="stat-dti-ratio" class="text-xl sm:text-2xl font-bold font-mono text-slate-900 dark:text-slate-100">0%</div>
         <div id="stat-dti-tier" class="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">{t('debt.emptyDebts', locale)}</div>
       </div>
 
-      <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-1">
+      <div class="p-3.5 sm:p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-1">
         <div class="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">{t('debt.debtFreeTime', locale)}</div>
         <div id="stat-debt-free-date" class="text-xl sm:text-2xl font-bold font-mono text-emerald-700 dark:text-emerald-400">—</div>
         <div id="stat-debt-months-left" class="text-[11px] text-slate-600 dark:text-slate-400">0 {t('debt.months', locale)}</div>
       </div>
 
-      <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-1">
+      <div class="p-3.5 sm:p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-1">
         <div class="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">{t('debt.interestSaved', locale)}</div>
         <div id="stat-interest-saved" class="text-xl sm:text-2xl font-bold font-mono text-emerald-700 dark:text-emerald-400">$0</div>
         <div class="text-[11px] text-slate-600 dark:text-slate-400">{t('debt.vsMinimums', locale)}</div>
@@ -145,7 +48,7 @@ const { locale = DEFAULT_LOCALE } = Astro.props;
     </div>
 
     <!-- Extra Payment Slider & Direct Input -->
-    <div class="p-4 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/50 space-y-3">
+    <div class="p-3.5 sm:p-4 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/50 space-y-2.5">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
         <span class="font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
           <svg class="w-4 h-4 text-emerald-700 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
@@ -298,8 +201,102 @@ const { locale = DEFAULT_LOCALE } = Astro.props;
     </div>
   </div>
 
-  <!-- Educational Methodology & Calculation Examples -->
-  <div class="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800 space-y-4">
+  <!-- Financial Payoff Models: Vertical Tabs Layout -->
+  <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xs">
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+      <!-- Left Column: Vertical Tabs Selector (md:col-span-5) -->
+      <div class="md:col-span-5 flex flex-col gap-2" role="tablist" aria-label="Debt payoff financial models">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-0.5 flex items-center justify-between">
+          <span>{t('debt.modelsHeading', locale)}</span>
+          <span class="text-[10px] font-normal text-slate-500 dark:text-slate-400 lowercase">{t('debt.modelsSub', locale)}</span>
+        </div>
+
+        <!-- Vertical Tab 1: Avalanche -->
+        <button
+          type="button"
+          id="btn-strat-avalanche"
+          data-strategy="avalanche"
+          role="tab"
+          aria-selected="true"
+          class="debt-strat-btn active w-full text-left p-3 rounded-xl border transition-all cursor-pointer flex items-start gap-3 bg-emerald-50/90 dark:bg-emerald-950/60 border-emerald-500 dark:border-emerald-600 text-emerald-950 dark:text-emerald-200 shadow-2xs"
+        >
+          <div class="w-8 h-8 rounded-lg bg-emerald-100/80 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 flex items-center justify-center font-bold text-base shrink-0 mt-0.5">
+            ⚡
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold font-['Outfit',sans-serif] text-slate-900 dark:text-slate-100 strat-title">{t('debt.avalancheTitle', locale)}</span>
+              <span class="strat-badge px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-emerald-200/60 dark:bg-emerald-800/80 text-emerald-900 dark:text-emerald-200">{t('debt.activeBadge', locale)}</span>
+            </div>
+            <p class="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5 line-clamp-1 strat-subtitle">{t('debt.avalancheSub', locale)}</p>
+            <div class="text-[10px] text-emerald-700 dark:text-emerald-400 font-medium mt-1">{t('debt.avalancheDesc', locale)}</div>
+          </div>
+        </button>
+
+        <!-- Vertical Tab 2: Snowball -->
+        <button
+          type="button"
+          id="btn-strat-snowball"
+          data-strategy="snowball"
+          role="tab"
+          aria-selected="false"
+          class="debt-strat-btn w-full text-left p-3 rounded-xl border transition-all cursor-pointer flex items-start gap-3 bg-slate-50/70 dark:bg-slate-800/60 hover:bg-slate-100/80 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300"
+        >
+          <div class="w-8 h-8 rounded-lg bg-slate-200/80 dark:bg-slate-700/80 text-slate-700 dark:text-slate-300 flex items-center justify-center font-bold text-base shrink-0 mt-0.5">
+            ❄️
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold font-['Outfit',sans-serif] text-slate-900 dark:text-slate-100 strat-title">{t('debt.snowballTitle', locale)}</span>
+              <span class="strat-badge hidden px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-emerald-200/60 dark:bg-emerald-800/80 text-emerald-900 dark:text-emerald-200">{t('debt.activeBadge', locale)}</span>
+            </div>
+            <p class="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5 line-clamp-1 strat-subtitle">{t('debt.snowballSub', locale)}</p>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400 font-medium mt-1">{t('debt.snowballDesc', locale)}</div>
+          </div>
+        </button>
+
+        <!-- Vertical Tab 3: Cash Flow / FOIR Relief -->
+        <button
+          type="button"
+          id="btn-strat-foir"
+          data-strategy="foir"
+          role="tab"
+          aria-selected="false"
+          class="debt-strat-btn w-full text-left p-3 rounded-xl border transition-all cursor-pointer flex items-start gap-3 bg-slate-50/70 dark:bg-slate-800/60 hover:bg-slate-100/80 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300"
+        >
+          <div class="w-8 h-8 rounded-lg bg-slate-200/80 dark:bg-slate-700/80 text-slate-700 dark:text-slate-300 flex items-center justify-center font-bold text-base shrink-0 mt-0.5">
+            🚀
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold font-['Outfit',sans-serif] text-slate-900 dark:text-slate-100 strat-title">{t('debt.customTitle', locale)}</span>
+              <span class="strat-badge hidden px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-emerald-200/60 dark:bg-emerald-800/80 text-emerald-900 dark:text-emerald-200">{t('debt.activeBadge', locale)}</span>
+            </div>
+            <p class="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5 line-clamp-1 strat-subtitle">{t('debt.customSub', locale)}</p>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400 font-medium mt-1">{t('debt.customDesc', locale)}</div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Right Column: Dynamic Model Recommendation & Details Card (md:col-span-7) -->
+      <div class="md:col-span-7 flex flex-col">
+        <div id="debt-strategy-recommendation" class="h-full p-4 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-xs text-emerald-950 dark:text-emerald-200 flex flex-col justify-between space-y-3">
+          <div class="flex items-start gap-2.5">
+            <span class="text-lg shrink-0">💡</span>
+            <div>
+              <strong class="text-slate-900 dark:text-slate-100 block font-bold">{t('debt.avalancheTitle', locale)}</strong>
+              <p class="text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed text-[11px] sm:text-xs">
+                {t('debt.avalancheDesc', locale)}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Educational Methodology & Calculation Examples (Hidden on mobile, visible on sm+) -->
+  <div class="hidden sm:block mt-6 pt-5 border-t border-slate-200 dark:border-slate-800 space-y-4">
     <div class="flex items-center gap-2">
       <span class="text-sm">📐</span>
       <h3 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 font-['Outfit',sans-serif]">

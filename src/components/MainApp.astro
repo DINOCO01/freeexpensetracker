@@ -58,9 +58,9 @@ const currencyLabel = currencyLabels[locale] || 'Change Currency';
 >
   <Navbar currentLocale={locale} />
 
-  <main class="max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-8 space-y-5 sm:space-y-8 pb-28 sm:pb-8">
-    <!-- Hero Header & Value Proposition -->
-    <TrackingChoiceHero locale={locale} />
+  <main class="max-w-6xl mx-auto px-3 sm:px-6 py-3 sm:py-5 space-y-3 sm:space-y-5 pb-28 sm:pb-8">
+    <!-- Compact App-First Header -->
+    <TrackingChoiceHero locale={locale} variant="header" />
 
     {/* Prepared December 2026 seasonal banner (disabled by default via src/config/promotions.ts) */}
     {SEASONAL_PROMOTIONS.enableDecember2026SavingsPromo && <SeasonalSavingsBanner locale={locale} />}
@@ -183,18 +183,19 @@ const currencyLabel = currencyLabels[locale] || 'Change Currency';
       <CompetitiveEdge locale={locale} />
     </section>
 
-    <!-- Comprehensive On-Page SEO Educational & Explanatory Guide (800-1200 words) -->
-    <section id="section-seo-guide" class="pt-6">
+    <!-- Comprehensive On-Page SEO Educational & Explanatory Guide (800-1200 words) - Hidden on mobile, visible on sm+ -->
+    <section id="section-seo-guide" class="hidden sm:block pt-6 space-y-6">
+      <TrackingChoiceHero locale={locale} variant="seo" />
       <SEOContentSection locale={locale} />
     </section>
 
-    <!-- Contextual Cross-Link: My Real Budget -->
-    <section id="section-budget-cta" class="pt-2">
+    <!-- Contextual Cross-Link: My Real Budget - Hidden on mobile, visible on sm+ -->
+    <section id="section-budget-cta" class="hidden sm:block pt-2">
       <MyRealBudgetCTA locale={locale} />
     </section>
 
-    <!-- SEO-Friendly Interactive FAQ Section with JSON-LD Schema -->
-    <section id="section-faq" class="pt-2">
+    <!-- SEO-Friendly Interactive FAQ Section with JSON-LD Schema - Hidden on mobile, visible on sm+ -->
+    <section id="section-faq" class="hidden sm:block pt-2">
       <FAQSection locale={locale} />
     </section>
   </main>

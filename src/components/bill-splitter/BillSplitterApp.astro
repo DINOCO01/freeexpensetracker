@@ -35,7 +35,7 @@ const defaultMode = initialMode || 'even';
 
       <button
         type="button"
-        id="btn-open-reset-modal"
+        id="btn-bs-open-reset-modal"
         class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer border border-transparent hover:border-rose-200 dark:hover:border-rose-900/50"
         title="Reset all inputs to defaults"
       >
@@ -985,10 +985,11 @@ const defaultMode = initialMode || 'even';
     const namesContainer = document.getElementById('even-participants-names-container');
     if (namesContainer) {
       namesContainer.innerHTML = state.participants.map((p, idx) => `
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2" data-participant-row="${p.id}">
           <span class="w-6 text-[11px] font-mono text-slate-400 text-center">#${idx + 1}</span>
           <input
             type="text"
+            data-person-id="${p.id}"
             data-index="${idx}"
             value="${escapeHtml(p.name)}"
             placeholder="Person ${idx + 1}"
@@ -997,6 +998,7 @@ const defaultMode = initialMode || 'even';
           ${state.participants.length > 1 ? `
             <button
               type="button"
+              data-remove-even-id="${p.id}"
               data-remove-even-index="${idx}"
               class="btn-remove-even-person w-7 h-7 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center justify-center transition-colors cursor-pointer text-sm font-bold"
               title="Remove person"
@@ -1012,21 +1014,40 @@ const defaultMode = initialMode || 'even';
       namesContainer.querySelectorAll('.even-participant-name-input').forEach((input) => {
         input.addEventListener('input', (e) => {
           const target = e.target as HTMLInputElement;
+          const personId = target.getAttribute('data-person-id');
           const idx = parseInt(target.getAttribute('data-index') || '0', 10);
-          if (state.participants[idx]) {
-            state.participants[idx].name = target.value.trim() || `Person ${idx + 1}`;
+          const person = (personId && state.participants.find((p) => p.id === personId)) || state.participants[idx];
+          if (person) {
+            person.name = target.value;
             persist();
             trackFormStart();
-            renderEvenSplit();
+          }
+        });
+
+        input.addEventListener('blur', (e) => {
+          const target = e.target as HTMLInputElement;
+          const personId = target.getAttribute('data-person-id');
+          const idx = parseInt(target.getAttribute('data-index') || '0', 10);
+          const person = (personId && state.participants.find((p) => p.id === personId)) || state.participants[idx];
+          if (person) {
+            const cleaned = target.value.trim() || `Person ${idx + 1}`;
+            person.name = cleaned;
+            target.value = cleaned;
+            persist();
           }
         });
       });
 
       namesContainer.querySelectorAll('.btn-remove-even-person').forEach((btn) => {
         btn.addEventListener('click', () => {
+          const personId = btn.getAttribute('data-remove-even-id');
           const idx = parseInt(btn.getAttribute('data-remove-even-index') || '0', 10);
           if (state.participants.length > 1) {
-            state.participants.splice(idx, 1);
+            if (personId) {
+              state.participants = state.participants.filter((p) => p.id !== personId);
+            } else {
+              state.participants.splice(idx, 1);
+            }
             persist();
             trackFormStart();
             renderEvenSplit();
@@ -1850,7 +1871,7 @@ const defaultMode = initialMode || 'even';
 
     // Reset Modal
     const modalReset = document.getElementById('modal-reset-confirm');
-    document.getElementById('btn-open-reset-modal')?.addEventListener('click', () => {
+    document.getElementById('btn-bs-open-reset-modal')?.addEventListener('click', () => {
       modalReset?.classList.remove('hidden');
     });
     document.getElementById('btn-reset-cancel')?.addEventListener('click', () => {
@@ -1858,9 +1879,32 @@ const defaultMode = initialMode || 'even';
     });
     document.getElementById('btn-reset-confirm')?.addEventListener('click', () => {
       state = resetStoredState();
+      hasFiredFormStart = false;
       modalReset?.classList.add('hidden');
       if (curSelect) curSelect.value = state.currency;
-      switchMode('even');
+
+      // Clear any unsubmitted temporary inputs across all modes
+      [
+        'input-itemized-add-person',
+        'input-trip-expense-desc',
+        'input-trip-expense-amount',
+        'input-trip-add-person'
+      ].forEach((inputId) => {
+        const el = document.getElementById(inputId) as HTMLInputElement | null;
+        if (el) el.value = '';
+      });
+
+      const resetTargetMode =
+        (document.getElementById('bill-splitter-container')?.getAttribute('data-initial-mode') as
+          | 'even'
+          | 'itemized'
+          | 'trip'
+          | null) || 'even';
+
+      renderEvenSplit();
+      renderItemizedSplit();
+      renderTripSplit();
+      switchMode(resetTargetMode);
       showToast('Bill Splitter reset to defaults');
     });
 
