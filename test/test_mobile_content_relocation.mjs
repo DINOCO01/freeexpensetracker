@@ -391,7 +391,7 @@ async function runTest() {
     await navigateTo(`http://localhost:${PORT}/`);
 
     const tabletState = await evaluate(`(() => {
-      const heroSection = document.querySelector('section.space-y-2');
+      const heroSection = document.querySelector('main > div.hidden section');
       const heroVisible = heroSection ? (heroSection.offsetParent !== null && getComputedStyle(heroSection.closest('div')).display !== 'none') : false;
 
       const tabNav = document.querySelector('nav[aria-label="Main Navigation Tabs"]');
@@ -420,7 +420,7 @@ async function runTest() {
     await setViewport(1280, 800, false);
 
     const desktopState = await evaluate(`(() => {
-      const heroSection = document.querySelector('section.space-y-2');
+      const heroSection = document.querySelector('main > div.hidden section');
       const heroVisible = heroSection ? (heroSection.offsetParent !== null && getComputedStyle(heroSection.closest('div')).display !== 'none') : false;
 
       const tabNav = document.querySelector('nav[aria-label="Main Navigation Tabs"]');

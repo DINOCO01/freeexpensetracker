@@ -340,7 +340,7 @@ async function runTest() {
         document.getElementById('btn-format-excel')?.click();
         const card = document.querySelector('#panel-templates-excel .template-card-item');
         const dskRow = Array.from(card?.querySelectorAll('div') || []).find(d => d.classList.contains('hidden') && d.classList.contains('sm:block'));
-        const dskBtn = dskRow?.querySelector('a.w-full');
+        const dskBtn = dskRow?.querySelector('a[download]');
         const dskBtnText = dskBtn ? dskBtn.textContent.trim() : '';
 
         return {

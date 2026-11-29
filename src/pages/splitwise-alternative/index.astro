@@ -71,7 +71,7 @@ export const SPLITWISE_ALT_FAQS = [
     <BillSplitterApp initialMode="even" />
 
     <!-- Informational, SEO, Guide & FAQ Content (Hidden on mobile, visible on sm+) -->
-    <div class="hidden sm:block space-y-8">
+    <div class="hidden sm:block space-y-8 perf-below-fold">
       <!-- Relocated Intro & Quotable Summary (SEO Preserved) -->
     <section class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-6 shadow-2xs space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -270,3 +270,8 @@ export const SPLITWISE_ALT_FAQS = [
 
   <MobileBottomNav isStandalone={true} initialActiveTab="split" />
 </Layout>
+
+<script>
+  import { initBillSplitter } from '../../utils/bill-splitter/initBillSplitter';
+  initBillSplitter();
+</script>

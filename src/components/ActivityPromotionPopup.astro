@@ -48,7 +48,7 @@ const isFr = locale === 'fr';
 </style>
 
 <script>
-  (function () {
+  function initActivityPromotionPopup() {
     const isFr = document.documentElement.lang === 'fr' || document.documentElement.getAttribute('data-locale') === 'fr';
     const STORAGE_KEY_ACTIVE_SECS = 'fet_active_seconds';
     const STORAGE_KEY_ACTIVITY_DONE = 'fet_activity_completed';
@@ -312,5 +312,19 @@ const isFr = locale === 'fr';
         evaluateDisplayConditions();
       }
     });
-  })();
+  }
+
+  const schedulePromoPopup = () => {
+    if ('requestIdleCallback' in window) {
+      window.requestIdleCallback(() => initActivityPromotionPopup(), { timeout: 3500 });
+    } else {
+      setTimeout(initActivityPromotionPopup, 3000);
+    }
+  };
+
+  if (document.readyState === 'complete') {
+    schedulePromoPopup();
+  } else {
+    window.addEventListener('load', schedulePromoPopup, { once: true });
+  }
 </script>
