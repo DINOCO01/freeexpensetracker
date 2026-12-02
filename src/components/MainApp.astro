@@ -282,6 +282,10 @@ const currencyLabel = currencyLabels[locale] || 'Change Currency';
     loadStoredState,
     saveStoredState,
     saveDebtsStorage,
+    loadDebtExtraPayment,
+    saveDebtExtraPayment,
+    loadDebtStrategy,
+    saveDebtStrategy,
     saveGoalsStorage,
     clearAllStoredData,
     hasUserSavedData,
@@ -297,6 +301,12 @@ const currencyLabel = currencyLabels[locale] || 'Change Currency';
     type GoalContribution,
     type DebtPaymentRecord
   } from '../utils/storage';
+
+  import {
+    compareDebtStrategies,
+    type DebtStrategyComparison,
+    type DebtPayoffResult
+  } from '../utils/debtPayoff';
 
   import type {
     FileInterpretationResult,
@@ -373,8 +383,8 @@ const currencyLabel = currencyLabels[locale] || 'Change Currency';
   } catch (e) {
     debts = [];
   }
-  let debtStrategy: 'avalanche' | 'snowball' | 'foir' = 'avalanche';
-  let extraMonthlyDebtPayment = 0;
+  let debtStrategy: 'avalanche' | 'snowball' | 'foir' = loadDebtStrategy();
+  let extraMonthlyDebtPayment = loadDebtExtraPayment();
 
   // Goals State (Empty by default; no demo goals)
   const GOAL_STORAGE_KEY = 'fet_goals_v4';
@@ -526,6 +536,8 @@ const currencyLabel = currencyLabels[locale] || 'Change Currency';
   const statDebtFreeDate = document.getElementById('stat-debt-free-date');
   const statDebtMonthsLeft = document.getElementById('stat-debt-months-left');
   const statInterestSaved = document.getElementById('stat-interest-saved');
+  const statInterestPayableLine = document.getElementById('stat-interest-payable-line');
+  const debtSimulationWarning = document.getElementById('debt-simulation-warning');
   const extraPaymentLabel = document.getElementById('extra-payment-label');
   const debtExtraSlider = document.getElementById('debt-extra-payment-slider') as HTMLInputElement;
   const inputDebtExtraNumber = document.getElementById('input-debt-extra-number') as HTMLInputElement;
@@ -572,12 +584,28 @@ const currencyLabel = currencyLabels[locale] || 'Change Currency';
   const mobileStatDebtFreeDate = document.getElementById('mobile-stat-debt-free-date');
   const mobileStatDebtMonthsLeft = document.getElementById('mobile-stat-debt-months-left');
   const mobileStatInterestSaved = document.getElementById('mobile-stat-interest-saved');
+  const mobileStatInterestSummary = document.getElementById('mobile-stat-interest-summary');
+  const mobileDebtSimulationWarning = document.getElementById('mobile-debt-simulation-warning');
   const mobileDebtExtraSlider = document.getElementById('mobile-debt-extra-slider') as HTMLInputElement | null;
   const mobileInputDebtExtraNumber = document.getElementById('mobile-input-debt-extra-number') as HTMLInputElement | null;
   const mobileDebtRolloverBanner = document.getElementById('mobile-debt-rollover-banner');
   const mobileContainerPaidDebts = document.getElementById('mobile-container-paid-debts');
   const mobileCountPaidDebts = document.getElementById('mobile-count-paid-debts');
   const mobilePaidDebtsList = document.getElementById('mobile-paid-debts-list');
+  const btnToggleDebtSchedule = document.getElementById('btn-toggle-debt-schedule');
+  const iconToggleDebtSchedule = document.getElementById('icon-toggle-debt-schedule');
+  const debtSchedulePill = document.getElementById('debt-schedule-pill');
+  const debtSchedulePanel = document.getElementById('debt-schedule-panel');
+  const debtStrategyComparisonEl = document.getElementById('debt-strategy-comparison');
+  const debtScheduleListEl = document.getElementById('debt-schedule-list');
+  const debtScheduleLoadMoreWrap = document.getElementById('debt-schedule-load-more-wrap');
+  const btnLoadMoreSchedule = document.getElementById('btn-load-more-schedule');
+  const btnExportDebtCsv = document.getElementById('btn-export-debt-csv') as HTMLButtonElement | null;
+  const btnExportDebtExcel = document.getElementById('btn-export-debt-excel') as HTMLButtonElement | null;
+
+  let isDebtScheduleOpen = false;
+  let debtScheduleVisibleMonths = 24;
+  const expandedScheduleMonths = new Set<number>();
 
   let expandedDebtId: string | null = null;
 
@@ -1378,9 +1406,196 @@ const currencyLabel = currencyLabels[locale] || 'Change Currency';
       .join('');
   }
 
-  // --- 7. Debt Management Engine (Indian Financial Models) ---
+  // --- 7. Debt Management Engine (True Monthly Amortization) ---
+  let cachedDebtSimKey = '';
+  let cachedDebtComparison: DebtStrategyComparison | null = null;
+
+  function getCachedDebtComparison(): DebtStrategyComparison {
+    const nowLocal = new Date();
+    const localStartDate = new Date(Date.UTC(nowLocal.getFullYear(), nowLocal.getMonth(), 1));
+    const ymKey = `${nowLocal.getFullYear()}-${nowLocal.getMonth() + 1}`;
+    const sig = debts
+      .map((d) => `${d.id}:${d.currentOutstandingPrincipal}:${d.interestRate}:${d.monthlyEMI}:${d.paidOff ? 1 : 0}`)
+      .join('|');
+    const key = `${ymKey}::${extraMonthlyDebtPayment}::${sig}`;
+    if (cachedDebtComparison && cachedDebtSimKey === key) {
+      return cachedDebtComparison;
+    }
+    cachedDebtComparison = compareDebtStrategies(debts, {
+      extraMonthlyPayment: extraMonthlyDebtPayment,
+      startDate: localStartDate,
+      includePaidOffRollover: true
+    });
+    cachedDebtSimKey = key;
+    return cachedDebtComparison;
+  }
+
+  function formatYearMonthDisplay(ym: string | null, dateLocale: string): string {
+    if (!ym) return '—';
+    const [yStr, mStr] = ym.split('-');
+    const year = parseInt(yStr, 10);
+    const month = parseInt(mStr, 10);
+    if (!year || !month) return ym;
+    const d = new Date(year, month - 1, 1);
+    return d.toLocaleDateString(dateLocale, { month: 'short', year: 'numeric' });
+  }
+
+  function renderDebtScheduleSection(comparison: DebtStrategyComparison | null) {
+    const activeResult = comparison ? comparison[debtStrategy] : null;
+    const dateLocale = activeLocale === 'hi' ? 'hi-IN' : activeLocale === 'de' ? 'de-DE' : activeLocale === 'es' ? 'es-ES' : activeLocale === 'fr' ? 'fr-FR' : activeLocale === 'pt' ? 'pt-PT' : activeLocale === 'ja' ? 'ja-JP' : activeLocale === 'ko' ? 'ko-KR' : 'en-US';
+
+    if (debtSchedulePill) {
+      if (!activeResult || activeResult.status === 'no_active_debts') {
+        debtSchedulePill.textContent = '0 months';
+      } else if (activeResult.overallPayoffMonth !== null) {
+        debtSchedulePill.textContent = `${activeResult.overallPayoffMonth} months`;
+      } else {
+        debtSchedulePill.textContent = `${activeResult.totalMonths} months (${activeResult.status.replace(/_/g, ' ')})`;
+      }
+    }
+
+    const hasRows = !!activeResult && activeResult.schedule.length > 0;
+    if (btnExportDebtCsv) btnExportDebtCsv.disabled = !hasRows;
+    if (btnExportDebtExcel) btnExportDebtExcel.disabled = !hasRows;
+
+    if (!isDebtScheduleOpen || !comparison || !activeResult) return;
+
+    // 1. Strategy Comparison Cards
+    if (debtStrategyComparisonEl) {
+      const minBaseline = comparison.minimumsBaseline;
+      const minMonths = minBaseline.overallPayoffMonth;
+      const strategies: Array<{ key: 'avalanche' | 'snowball' | 'foir'; label: string; icon: string }> = [
+        { key: 'avalanche', label: 'Avalanche (Highest APR)', icon: '⚡' },
+        { key: 'snowball', label: 'Snowball (Smallest Balance)', icon: '❄️' },
+        { key: 'foir', label: 'FOIR (Highest EMI)', icon: '🚀' }
+      ];
+
+      debtStrategyComparisonEl.innerHTML = strategies
+        .map(({ key, label, icon }) => {
+          const r = comparison[key];
+          const isCurrent = key === debtStrategy;
+          const saved = comparison.interestSavedVsMinimums[key] || 0;
+          const monthsDiff =
+            minMonths !== null && r.overallPayoffMonth !== null ? minMonths - r.overallPayoffMonth : 0;
+          const dateTxt =
+            r.status === 'paid_off' && r.overallPayoffDate
+              ? `${formatYearMonthDisplay(r.overallPayoffDate, dateLocale)} (${r.overallPayoffMonth} mo)`
+              : r.status === 'no_active_debts'
+                ? '—'
+                : r.status === 'max_months_reached'
+                  ? '600+ mo'
+                  : 'Not amortizing';
+          const diffLabel =
+            monthsDiff > 0 ? `${monthsDiff} mo faster` : monthsDiff < 0 ? `${Math.abs(monthsDiff)} mo slower` : 'Baseline';
+
+          return `
+            <div class="p-3 rounded-xl border ${isCurrent ? 'bg-emerald-50/80 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700' : 'bg-slate-50/80 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700/80'} space-y-1.5 text-xs">
+              <div class="flex items-center justify-between gap-1 font-bold text-slate-900 dark:text-slate-100">
+                <span class="truncate">${icon} ${label}</span>
+                ${isCurrent ? '<span class="px-1.5 py-0.5 rounded text-[9px] uppercase bg-emerald-700 text-white shrink-0">Active</span>' : ''}
+              </div>
+              <div class="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] font-mono pt-1">
+                <div><span class="text-slate-400 font-sans block text-[9px] uppercase">Debt-Free</span><span class="font-bold text-slate-800 dark:text-slate-200">${dateTxt}</span></div>
+                <div><span class="text-slate-400 font-sans block text-[9px] uppercase">Interest</span><span class="font-bold text-rose-600 dark:text-rose-400">${formatMoney(r.totalInterestPayable)}</span></div>
+                <div><span class="text-slate-400 font-sans block text-[9px] uppercase">Total Repaid</span><span class="font-bold text-slate-800 dark:text-slate-200">${formatMoney(r.totalAmountRepaid)}</span></div>
+                <div><span class="text-slate-400 font-sans block text-[9px] uppercase">Saved vs Min</span><span class="font-bold text-emerald-700 dark:text-emerald-400">${formatMoney(saved)} (${diffLabel})</span></div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    // 2. Paginated Monthly Schedule + Expandable Per-Debt Breakdown
+    if (debtScheduleListEl) {
+      if (!hasRows) {
+        debtScheduleListEl.innerHTML = `<p class="text-xs text-slate-500 dark:text-slate-400 py-4 text-center">Add an active debt above to generate the monthly amortization schedule.</p>`;
+        debtScheduleLoadMoreWrap?.classList.add('hidden');
+        return;
+      }
+
+      const debtMetaById = new Map(debts.map((d) => [d.id, d]));
+      const payoffById = new Map(activeResult.individualPayoffs.map((p) => [p.debtId, p]));
+      const visible = activeResult.schedule.slice(0, debtScheduleVisibleMonths);
+      const remainingMonths = activeResult.schedule.length - visible.length;
+
+      debtScheduleListEl.innerHTML = visible
+        .map((entry) => {
+          const isOpen = expandedScheduleMonths.has(entry.month);
+          const monthLabel = formatYearMonthDisplay(entry.date, dateLocale);
+          return `
+            <div class="border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden bg-slate-50/40 dark:bg-slate-800/30">
+              <button
+                type="button"
+                data-schedule-month="${entry.month}"
+                aria-expanded="${isOpen ? 'true' : 'false'}"
+                class="w-full p-2.5 sm:px-3.5 text-left hover:bg-slate-100/80 dark:hover:bg-slate-800/70 transition-colors cursor-pointer"
+              >
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+                  <div class="flex items-center gap-2 font-sans font-bold text-slate-900 dark:text-slate-100">
+                    <span class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-700 text-[10px] font-mono">M${entry.month}</span>
+                    <span>${monthLabel}</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
+                    <span class="text-slate-500 dark:text-slate-400">Open: <strong class="text-slate-800 dark:text-slate-200">${formatMoney(entry.openingTotalBalance)}</strong></span>
+                    <span class="text-rose-600 dark:text-rose-400">Int: <strong>${formatMoney(entry.totalInterest)}</strong></span>
+                    <span class="text-slate-600 dark:text-slate-300">Min: <strong>${formatMoney(entry.totalMinimumPaid)}</strong></span>
+                    <span class="text-emerald-700 dark:text-emerald-400">Extra: <strong>${formatMoney(entry.totalExtraPaid)}</strong></span>
+                    <span class="text-slate-700 dark:text-slate-200">Pay: <strong>${formatMoney(entry.totalPayment)}</strong></span>
+                    <span class="text-sky-700 dark:text-sky-400">Prin: <strong>${formatMoney(entry.totalPrincipalReduction)}</strong></span>
+                    <span class="text-slate-900 dark:text-slate-100">Close: <strong>${formatMoney(entry.closingTotalBalance)}</strong></span>
+                  </div>
+                </div>
+              </button>
+              <div class="${isOpen ? '' : 'hidden'} border-t border-slate-200/80 dark:border-slate-700/70 bg-white dark:bg-slate-900/90 p-2.5 sm:p-3 space-y-2">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  ${entry.debts
+                    .map((d) => {
+                      const meta = debtMetaById.get(d.debtId);
+                      const ind = payoffById.get(d.debtId);
+                      const origBal = meta?.originalPrincipal ?? ind?.startingBalance ?? d.openingBalance;
+                      const apr = meta?.interestRate ?? ind?.apr ?? 0;
+                      const payoffTxt = ind?.payoffDate
+                        ? `${formatYearMonthDisplay(ind.payoffDate, dateLocale)} (M${ind.payoffMonth})`
+                        : '—';
+                      return `
+                        <div class="p-2 rounded-lg border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-[11px] font-mono space-y-1">
+                          <div class="flex items-center justify-between gap-2 font-sans font-bold text-slate-900 dark:text-slate-100">
+                            <span class="truncate">${escapeHtml(d.name)} ${d.paidOffThisMonth ? '🎉' : ''}</span>
+                            <span class="text-[10px] text-rose-600 dark:text-rose-400 shrink-0">${apr}% APR</span>
+                          </div>
+                          <div class="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[10px] text-slate-600 dark:text-slate-300">
+                            <span>Orig: ${formatMoney(origBal)}</span>
+                            <span>Int: ${formatMoney(d.interestAccrued)}</span>
+                            <span>Alloc: ${formatMoney(d.totalPayment)} (${formatMoney(d.minimumPayment)}+${formatMoney(d.extraPayment)})</span>
+                            <span>Rem: <strong class="text-slate-900 dark:text-slate-100">${formatMoney(d.closingBalance)}</strong></span>
+                          </div>
+                          <div class="text-[10px] font-sans text-emerald-700 dark:text-emerald-400">Est. Payoff: ${payoffTxt}</div>
+                        </div>
+                      `;
+                    })
+                    .join('')}
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      if (debtScheduleLoadMoreWrap && btnLoadMoreSchedule) {
+        if (remainingMonths > 0) {
+          debtScheduleLoadMoreWrap.classList.remove('hidden');
+          btnLoadMoreSchedule.textContent = `Load More Months (${remainingMonths} remaining)`;
+        } else {
+          debtScheduleLoadMoreWrap.classList.add('hidden');
+        }
+      }
+    }
+  }
+
   function renderDebtManagement(monthlyIncome: number) {
     if (!debtsTbody) return;
+    let activeComparisonForSchedule: DebtStrategyComparison | null = null;
 
     // Separate active debts from paid-off accounts
     const activeDebts = debts.filter((d) => !d.paidOff && d.currentOutstandingPrincipal > 0);
@@ -1428,6 +1643,20 @@ const currencyLabel = currencyLabels[locale] || 'Change Currency';
       if (mobileStatDebtMonthsLeft) mobileStatDebtMonthsLeft.textContent = '—';
       if (statInterestSaved) statInterestSaved.textContent = formatMoney(0);
       if (mobileStatInterestSaved) mobileStatInterestSaved.textContent = formatMoney(0);
+      if (statInterestPayableLine) {
+        statInterestPayableLine.textContent = `${activeLocale === 'fr' ? 'Intérêts' : 'Interest'}: ${formatMoney(0)} · ${activeLocale === 'fr' ? 'Total' : 'Total'}: ${formatMoney(0)}`;
+      }
+      if (mobileStatInterestSummary) {
+        mobileStatInterestSummary.textContent = `${activeLocale === 'fr' ? 'Intérêts' : 'Interest'}: ${formatMoney(0)} · ${activeLocale === 'fr' ? 'Total' : 'Total'}: ${formatMoney(0)}`;
+      }
+      if (debtSimulationWarning) {
+        debtSimulationWarning.classList.add('hidden');
+        debtSimulationWarning.textContent = '';
+      }
+      if (mobileDebtSimulationWarning) {
+        mobileDebtSimulationWarning.classList.add('hidden');
+        mobileDebtSimulationWarning.textContent = '';
+      }
       if (debtExtraSlider) debtExtraSlider.disabled = true;
       if (mobileDebtExtraSlider) mobileDebtExtraSlider.disabled = true;
       if (inputDebtExtraNumber) {
@@ -1477,34 +1706,63 @@ const currencyLabel = currencyLabels[locale] || 'Change Currency';
         }
       }
 
-      // Payoff Timeline & Interest Saved Simulation with Rollover + Extra Pre-payments
-      const totalMonthlyDebtBudget = totalMinimums + extraMonthlyDebtPayment + freedMonthlyEMI;
-      let monthsToPayoff = 0;
-      let totalInterestBase = 0;
-      let totalInterestAccelerated = 0;
+      // Payoff Timeline & Interest Saved via Verified Monthly Amortization Engine
+      const comparison = getCachedDebtComparison();
+      activeComparisonForSchedule = comparison;
+      const simResult: DebtPayoffResult = comparison[debtStrategy];
+      const interestSaved = Math.round(comparison.interestSavedVsMinimums[debtStrategy] || 0);
+      const totalInterestPayable = Math.round(simResult.totalInterestPayable || 0);
+      const totalAmountRepaid = Math.round(simResult.totalAmountRepaid || 0);
+      const dateLocale = activeLocale === 'hi' ? 'hi-IN' : activeLocale === 'de' ? 'de-DE' : activeLocale === 'es' ? 'es-ES' : activeLocale === 'fr' ? 'fr-FR' : activeLocale === 'pt' ? 'pt-PT' : activeLocale === 'ja' ? 'ja-JP' : activeLocale === 'ko' ? 'ko-KR' : 'en-US';
 
-      if (totalMonthlyDebtBudget > 0 && totalDebtAmount > 0) {
-        const avgRate = activeDebts.reduce((acc, d) => acc + (d.interestRate * d.currentOutstandingPrincipal), 0) / (totalDebtAmount || 1) / 100 / 12;
-        monthsToPayoff = Math.max(1, Math.ceil(totalDebtAmount / totalMonthlyDebtBudget));
-        totalInterestAccelerated = totalDebtAmount * avgRate * (monthsToPayoff / 2);
-        const minDivisor = totalMinimums > 0 ? totalMinimums : totalMonthlyDebtBudget;
-        const monthsWithoutExtra = Math.max(1, Math.ceil(totalDebtAmount / minDivisor));
-        totalInterestBase = totalDebtAmount * avgRate * (monthsWithoutExtra / 2);
+      if (simResult.status === 'paid_off' && simResult.overallPayoffMonth !== null && simResult.overallPayoffDate) {
+        const dateFormatted = formatYearMonthDisplay(simResult.overallPayoffDate, dateLocale);
+        if (statDebtFreeDate) statDebtFreeDate.textContent = dateFormatted;
+        if (mobileStatDebtFreeDate) mobileStatDebtFreeDate.textContent = dateFormatted;
+        if (statDebtMonthsLeft) statDebtMonthsLeft.textContent = `${simResult.overallPayoffMonth} ${t('debt.months', activeLocale)}`;
+        if (mobileStatDebtMonthsLeft) mobileStatDebtMonthsLeft.textContent = `${simResult.overallPayoffMonth} ${t('debt.months', activeLocale)}`;
+        if (debtSimulationWarning) {
+          debtSimulationWarning.classList.add('hidden');
+          debtSimulationWarning.textContent = '';
+        }
+        if (mobileDebtSimulationWarning) {
+          mobileDebtSimulationWarning.classList.add('hidden');
+          mobileDebtSimulationWarning.textContent = '';
+        }
+      } else {
+        // Never fabricate a debt-free date when debts cannot be paid off within bounds
+        const statusDateLabel = simResult.status === 'max_months_reached' ? '600+ mos' : '—';
+        const statusSubLabel =
+          simResult.status === 'negative_amortization'
+            ? (activeLocale === 'fr' ? 'Intérêts ≥ paiement' : 'Interest exceeds payment')
+            : simResult.status === 'insufficient_budget'
+              ? (activeLocale === 'fr' ? 'Budget insuffisant' : 'Insufficient budget')
+              : simResult.status === 'max_months_reached'
+                ? (activeLocale === 'fr' ? 'Limite de 600 mois' : 'Exceeds 600 months')
+                : '—';
+        if (statDebtFreeDate) statDebtFreeDate.textContent = statusDateLabel;
+        if (mobileStatDebtFreeDate) mobileStatDebtFreeDate.textContent = statusDateLabel;
+        if (statDebtMonthsLeft) statDebtMonthsLeft.textContent = statusSubLabel;
+        if (mobileStatDebtMonthsLeft) mobileStatDebtMonthsLeft.textContent = statusSubLabel;
+
+        const warnMsg =
+          simResult.warnings.find((w) => w.code !== 'INVALID_INPUT')?.message ||
+          'Current repayment budget cannot pay down the active debt.';
+        if (debtSimulationWarning) {
+          debtSimulationWarning.textContent = `⚠️ ${warnMsg}`;
+          debtSimulationWarning.classList.remove('hidden');
+        }
+        if (mobileDebtSimulationWarning) {
+          mobileDebtSimulationWarning.textContent = `⚠️ ${warnMsg}`;
+          mobileDebtSimulationWarning.classList.remove('hidden');
+        }
       }
 
-      const interestSaved = Math.max(0, Math.round(totalInterestBase - totalInterestAccelerated));
-
-      const futureDate = new Date();
-      futureDate.setMonth(futureDate.getMonth() + monthsToPayoff);
-      const dateLocale = activeLocale === 'hi' ? 'hi-IN' : activeLocale === 'de' ? 'de-DE' : activeLocale === 'es' ? 'es-ES' : activeLocale === 'fr' ? 'fr-FR' : activeLocale === 'pt' ? 'pt-PT' : activeLocale === 'ja' ? 'ja-JP' : activeLocale === 'ko' ? 'ko-KR' : 'en-US';
-      const dateFormatted = futureDate.toLocaleDateString(dateLocale, { month: 'short', year: 'numeric' });
-
-      if (statDebtFreeDate) statDebtFreeDate.textContent = totalDebtAmount > 0 ? dateFormatted : '—';
-      if (mobileStatDebtFreeDate) mobileStatDebtFreeDate.textContent = totalDebtAmount > 0 ? dateFormatted : '—';
-      if (statDebtMonthsLeft) statDebtMonthsLeft.textContent = totalDebtAmount > 0 ? `${monthsToPayoff} ${t('debt.months', activeLocale)}` : '—';
-      if (mobileStatDebtMonthsLeft) mobileStatDebtMonthsLeft.textContent = totalDebtAmount > 0 ? `${monthsToPayoff} ${t('debt.months', activeLocale)}` : '—';
       if (statInterestSaved) statInterestSaved.textContent = formatMoney(interestSaved);
       if (mobileStatInterestSaved) mobileStatInterestSaved.textContent = formatMoney(interestSaved);
+      const summaryLine = `${activeLocale === 'fr' ? 'Intérêts' : 'Interest'}: ${formatMoney(totalInterestPayable)} · ${activeLocale === 'fr' ? 'Total' : 'Total'}: ${formatMoney(totalAmountRepaid)}`;
+      if (statInterestPayableLine) statInterestPayableLine.textContent = summaryLine;
+      if (mobileStatInterestSummary) mobileStatInterestSummary.textContent = summaryLine;
     }
 
     if (extraPaymentLabel) extraPaymentLabel.textContent = formatMoney(extraMonthlyDebtPayment);
@@ -1735,6 +1993,12 @@ const currencyLabel = currencyLabels[locale] || 'Change Currency';
     }
 
     // Empty state without debts (Desktop Table)
+    const activeSimResult = activeDebts.length > 0 ? getCachedDebtComparison()[debtStrategy] : null;
+    const individualPayoffMap = new Map(
+      (activeSimResult?.individualPayoffs || []).map((p) => [p.debtId, p])
+    );
+    const payoffDateLocale = activeLocale === 'hi' ? 'hi-IN' : activeLocale === 'de' ? 'de-DE' : activeLocale === 'es' ? 'es-ES' : activeLocale === 'fr' ? 'fr-FR' : activeLocale === 'pt' ? 'pt-PT' : activeLocale === 'ja' ? 'ja-JP' : activeLocale === 'ko' ? 'ko-KR' : 'en-US';
+
     if (sortedDebts.length === 0) {
       debtsTbody.innerHTML = `
         <tr>
@@ -1780,6 +2044,12 @@ const currencyLabel = currencyLabels[locale] || 'Change Currency';
             const origNote = d.originalPrincipal > d.currentOutstandingPrincipal
               ? `<span class="block text-[10px] text-slate-400 dark:text-slate-500 font-normal">Orig: ${formatMoney(d.originalPrincipal)}</span>`
               : '';
+            const indPayoff = individualPayoffMap.get(d.id);
+            const indPayoffNote = indPayoff?.payoffDate
+              ? `<span class="block text-[10px] text-emerald-700 dark:text-emerald-400 font-normal">Est. payoff: ${formatYearMonthDisplay(indPayoff.payoffDate, payoffDateLocale)}</span>`
+              : activeSimResult && activeSimResult.status !== 'paid_off'
+                ? `<span class="block text-[10px] text-amber-600 dark:text-amber-400 font-normal">Not amortizing</span>`
+                : '';
 
             const historyCount = d.paymentHistory?.length || 0;
 
@@ -1789,6 +2059,7 @@ const currencyLabel = currencyLabels[locale] || 'Change Currency';
           <td class="py-2.5 px-3 font-medium text-slate-900 dark:text-slate-100">
             ${escapeHtml(d.name)}
             ${origNote}
+            ${indPayoffNote}
           </td>
           <td class="py-2.5 px-3 text-right font-mono font-bold text-slate-900 dark:text-slate-100 whitespace-nowrap">${formatMoney(d.currentOutstandingPrincipal)}</td>
           <td class="py-2.5 px-3 text-right font-mono font-semibold text-rose-600 dark:text-rose-400 whitespace-nowrap">${d.interestRate}%</td>
@@ -1981,6 +2252,16 @@ const currencyLabel = currencyLabels[locale] || 'Change Currency';
                       <span class="font-bold text-slate-800 dark:text-slate-200">${formatMoney(d.monthlyEMI)}${activeLocale === 'fr' ? '/mois' : '/mo'}</span>
                     </div>
                   </div>
+                  ${(() => {
+                    const ind = individualPayoffMap.get(d.id);
+                    if (ind?.payoffDate) {
+                      return `<div class="px-2.5 py-1.5 rounded-lg bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/50 flex items-center justify-between text-[11px]"><span class="text-slate-600 dark:text-slate-300 font-semibold">Est. Payoff</span><span class="font-mono font-bold text-emerald-700 dark:text-emerald-400">${formatYearMonthDisplay(ind.payoffDate, payoffDateLocale)} (${ind.payoffMonth} mo)</span></div>`;
+                    }
+                    if (activeSimResult && activeSimResult.status !== 'paid_off') {
+                      return `<div class="px-2.5 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-[11px] text-amber-800 dark:text-amber-300 font-semibold">Est. Payoff: Not amortizing under current budget</div>`;
+                    }
+                    return '';
+                  })()}
 
                   <!-- Recorded Payment History List -->
                   <div class="space-y-1.5">
@@ -2141,6 +2422,8 @@ const currencyLabel = currencyLabels[locale] || 'Change Currency';
         }
       });
     });
+
+    renderDebtScheduleSection(activeComparisonForSchedule);
   }
 
   // --- 8. Target & Budget Planning Engine ---
@@ -3321,8 +3604,17 @@ const currencyLabel = currencyLabels[locale] || 'Change Currency';
       if (parsed.data?.debts) debts = parsed.data.debts;
       if (parsed.data?.goals) goals = parsed.data.goals;
       if (parsed.data?.profile?.debtSettings) {
-        debtStrategy = parsed.data.profile.debtSettings.strategy || debtStrategy;
-        extraMonthlyDebtPayment = parsed.data.profile.debtSettings.extraMonthlyPayment || 0;
+        const restoredStrat = parsed.data.profile.debtSettings.strategy;
+        if (restoredStrat === 'avalanche' || restoredStrat === 'snowball' || restoredStrat === 'foir') {
+          debtStrategy = restoredStrat;
+          saveDebtStrategy(debtStrategy);
+        }
+        const restoredExtra = Number(parsed.data.profile.debtSettings.extraMonthlyPayment);
+        if (Number.isFinite(restoredExtra) && restoredExtra >= 0) {
+          extraMonthlyDebtPayment = restoredExtra;
+          saveDebtExtraPayment(extraMonthlyDebtPayment);
+        }
+        updateDebtStratButtons();
       }
 
       // Re-render UI inputs and ledger
@@ -3380,40 +3672,108 @@ const currencyLabel = currencyLabels[locale] || 'Change Currency';
     });
   }
 
+  updateDebtStratButtons();
+
   btnStratAvalanche?.addEventListener('click', () => {
     debtStrategy = 'avalanche';
+    saveDebtStrategy(debtStrategy);
     updateDebtStratButtons();
     renderDebtManagement(getMonthlyIncome());
   });
 
   btnStratSnowball?.addEventListener('click', () => {
     debtStrategy = 'snowball';
+    saveDebtStrategy(debtStrategy);
     updateDebtStratButtons();
     renderDebtManagement(getMonthlyIncome());
   });
 
   btnStratFoir?.addEventListener('click', () => {
     debtStrategy = 'foir';
+    saveDebtStrategy(debtStrategy);
     updateDebtStratButtons();
     renderDebtManagement(getMonthlyIncome());
   });
 
   mobileStratAvalanche?.addEventListener('click', () => {
     debtStrategy = 'avalanche';
+    saveDebtStrategy(debtStrategy);
     updateDebtStratButtons();
     renderDebtManagement(getMonthlyIncome());
   });
 
   mobileStratSnowball?.addEventListener('click', () => {
     debtStrategy = 'snowball';
+    saveDebtStrategy(debtStrategy);
     updateDebtStratButtons();
     renderDebtManagement(getMonthlyIncome());
   });
 
   mobileStratFoir?.addEventListener('click', () => {
     debtStrategy = 'foir';
+    saveDebtStrategy(debtStrategy);
     updateDebtStratButtons();
     renderDebtManagement(getMonthlyIncome());
+  });
+
+  // Phase 3: Collapsible Repayment Schedule, Per-Month Breakdown & Exports
+  btnToggleDebtSchedule?.addEventListener('click', () => {
+    isDebtScheduleOpen = !isDebtScheduleOpen;
+    btnToggleDebtSchedule.setAttribute('aria-expanded', isDebtScheduleOpen ? 'true' : 'false');
+    if (debtSchedulePanel) {
+      debtSchedulePanel.classList.toggle('hidden', !isDebtScheduleOpen);
+    }
+    if (iconToggleDebtSchedule) {
+      iconToggleDebtSchedule.classList.toggle('rotate-180', isDebtScheduleOpen);
+    }
+    if (isDebtScheduleOpen) {
+      const cmp = debts.some((d) => !d.paidOff && d.currentOutstandingPrincipal > 0)
+        ? getCachedDebtComparison()
+        : null;
+      renderDebtScheduleSection(cmp);
+    }
+  });
+
+  debtScheduleListEl?.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement | null)?.closest('[data-schedule-month]');
+    if (!btn) return;
+    const m = parseInt(btn.getAttribute('data-schedule-month') || '', 10);
+    if (!m) return;
+    if (expandedScheduleMonths.has(m)) {
+      expandedScheduleMonths.delete(m);
+    } else {
+      expandedScheduleMonths.add(m);
+    }
+    const cmp = debts.some((d) => !d.paidOff && d.currentOutstandingPrincipal > 0)
+      ? getCachedDebtComparison()
+      : null;
+    renderDebtScheduleSection(cmp);
+  });
+
+  btnLoadMoreSchedule?.addEventListener('click', () => {
+    debtScheduleVisibleMonths += 24;
+    const cmp = debts.some((d) => !d.paidOff && d.currentOutstandingPrincipal > 0)
+      ? getCachedDebtComparison()
+      : null;
+    renderDebtScheduleSection(cmp);
+  });
+
+  btnExportDebtCsv?.addEventListener('click', async () => {
+    const cmp = debts.some((d) => !d.paidOff && d.currentOutstandingPrincipal > 0)
+      ? getCachedDebtComparison()
+      : null;
+    if (!cmp || cmp[debtStrategy].schedule.length === 0) return;
+    const { exportDebtScheduleToCSV } = await import('../utils/debtScheduleExport');
+    exportDebtScheduleToCSV(cmp[debtStrategy]);
+  });
+
+  btnExportDebtExcel?.addEventListener('click', async () => {
+    const cmp = debts.some((d) => !d.paidOff && d.currentOutstandingPrincipal > 0)
+      ? getCachedDebtComparison()
+      : null;
+    if (!cmp || cmp[debtStrategy].schedule.length === 0) return;
+    const { exportDebtScheduleToExcel } = await import('../utils/debtScheduleExport');
+    await exportDebtScheduleToExcel(cmp, debtStrategy, state.currency);
   });
 
   // Mobile Model Explanation "Read More" Toggle
@@ -3433,6 +3793,25 @@ const currencyLabel = currencyLabels[locale] || 'Change Currency';
     }
   });
 
+  let debtExtraSaveTimer: number | null = null;
+  function flushDebtExtraSave() {
+    if (debtExtraSaveTimer !== null) {
+      window.clearTimeout(debtExtraSaveTimer);
+      debtExtraSaveTimer = null;
+    }
+    saveDebtExtraPayment(extraMonthlyDebtPayment);
+  }
+  function scheduleSaveDebtExtraPayment() {
+    if (debtExtraSaveTimer !== null) window.clearTimeout(debtExtraSaveTimer);
+    debtExtraSaveTimer = window.setTimeout(flushDebtExtraSave, 250);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && debtExtraSaveTimer !== null) flushDebtExtraSave();
+  });
+  window.addEventListener('pagehide', () => {
+    if (debtExtraSaveTimer !== null) flushDebtExtraSave();
+  });
+
   debtExtraSlider?.addEventListener('input', () => {
     extraMonthlyDebtPayment = parseFloat(debtExtraSlider.value) || 0;
     if (mobileDebtExtraSlider) mobileDebtExtraSlider.value = Math.min(500000, extraMonthlyDebtPayment).toString();
@@ -3442,6 +3821,7 @@ const currencyLabel = currencyLabels[locale] || 'Change Currency';
     if (mobileInputDebtExtraNumber && document.activeElement !== mobileInputDebtExtraNumber) {
       mobileInputDebtExtraNumber.value = extraMonthlyDebtPayment.toString();
     }
+    scheduleSaveDebtExtraPayment();
     renderDebtManagement(getMonthlyIncome());
   });
 
@@ -3454,6 +3834,7 @@ const currencyLabel = currencyLabels[locale] || 'Change Currency';
     if (mobileInputDebtExtraNumber && document.activeElement !== mobileInputDebtExtraNumber) {
       mobileInputDebtExtraNumber.value = extraMonthlyDebtPayment.toString();
     }
+    scheduleSaveDebtExtraPayment();
     renderDebtManagement(getMonthlyIncome());
   });
 
@@ -3469,6 +3850,7 @@ const currencyLabel = currencyLabels[locale] || 'Change Currency';
     if (mobileInputDebtExtraNumber && document.activeElement !== mobileInputDebtExtraNumber) {
       mobileInputDebtExtraNumber.value = extraMonthlyDebtPayment.toString();
     }
+    scheduleSaveDebtExtraPayment();
     renderDebtManagement(getMonthlyIncome());
   });
 
@@ -3484,6 +3866,7 @@ const currencyLabel = currencyLabels[locale] || 'Change Currency';
     if (inputDebtExtraNumber && document.activeElement !== inputDebtExtraNumber) {
       inputDebtExtraNumber.value = extraMonthlyDebtPayment.toString();
     }
+    scheduleSaveDebtExtraPayment();
     renderDebtManagement(getMonthlyIncome());
   });
 

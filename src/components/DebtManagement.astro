@@ -223,8 +223,20 @@ const { locale = DEFAULT_LOCALE } = Astro.props;
           <div class="text-[11px] text-slate-600 dark:text-slate-400">
             {t("debt.vsMinimums", locale)}
           </div>
+          <div
+            id="stat-interest-payable-line"
+            class="text-[10px] text-slate-500 dark:text-slate-400 font-mono pt-0.5"
+          >
+            Interest: $0 · Total: $0
+          </div>
         </div>
       </div>
+
+      <div
+        id="debt-simulation-warning"
+        class="hidden p-3 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200 font-medium"
+        role="alert"
+      ></div>
 
       <!-- Extra Payment Slider & Direct Input -->
       <div class="p-4 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/50 space-y-3">
@@ -910,6 +922,12 @@ const { locale = DEFAULT_LOCALE } = Astro.props;
             <div class="text-[10px] text-slate-600 dark:text-slate-400">
               {t("debt.vsMinimums", locale)}
             </div>
+            <div
+              id="mobile-stat-interest-summary"
+              class="text-[10px] text-slate-600 dark:text-slate-400 font-mono"
+            >
+              Interest: $0 · Total: $0
+            </div>
           </div>
           <div
             id="mobile-stat-interest-saved"
@@ -919,6 +937,12 @@ const { locale = DEFAULT_LOCALE } = Astro.props;
           </div>
         </div>
       </div>
+
+      <div
+        id="mobile-debt-simulation-warning"
+        class="hidden p-3 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800 text-[11px] text-amber-900 dark:text-amber-200 font-medium"
+        role="alert"
+      ></div>
     </div>
 
     <!-- 7. Accelerate Payoff: Extra Monthly Contribution -->
@@ -999,4 +1023,91 @@ const { locale = DEFAULT_LOCALE } = Astro.props;
       </div>
     </div>
   </div>
+
+  <!-- ========================================================
+       PHASE 3: COLLAPSIBLE AMORTIZATION SCHEDULE & COMPARISON
+       (Shared responsive container, collapsed by default)
+       ======================================================== -->
+  <section
+    id="debt-schedule-section"
+    class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xs space-y-4"
+  >
+    <button
+      type="button"
+      id="btn-toggle-debt-schedule"
+      aria-expanded="false"
+      class="w-full flex items-center justify-between gap-3 text-left cursor-pointer group"
+    >
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 font-['Outfit',sans-serif] flex items-center gap-1.5">
+            <span>📅</span> Repayment Schedule &amp; Strategy Comparison
+          </h3>
+          <span
+            id="debt-schedule-pill"
+            class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
+          >
+            0 months
+          </span>
+        </div>
+        <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          Compare Snowball, Avalanche &amp; FOIR side-by-side, inspect month-by-month interest, or export to Excel/CSV.
+        </p>
+      </div>
+      <span class="shrink-0 p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors">
+        <svg id="icon-toggle-debt-schedule" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <use href="#icon-chevron-down"></use>
+        </svg>
+      </span>
+    </button>
+
+    <div id="debt-schedule-panel" class="hidden space-y-5 pt-2 border-t border-slate-100 dark:border-slate-800">
+      <!-- Strategy Comparison Matrix -->
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+            Strategy Comparison (vs. Minimums Only)
+          </h4>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              id="btn-export-debt-csv"
+              class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 cursor-pointer transition-colors disabled:opacity-40"
+            >
+              Export CSV
+            </button>
+            <button
+              type="button"
+              id="btn-export-debt-excel"
+              class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-emerald-700 hover:bg-emerald-800 text-white cursor-pointer transition-colors disabled:opacity-40"
+            >
+              Export Excel
+            </button>
+          </div>
+        </div>
+        <div id="debt-strategy-comparison" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <!-- Populated lazily when expanded -->
+        </div>
+      </div>
+
+      <!-- Month-by-Month Schedule -->
+      <div class="space-y-2">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+          Month-by-Month Amortization Schedule (tap any month for per-debt breakdown)
+        </h4>
+        <div id="debt-schedule-list" class="space-y-2">
+          <!-- Populated lazily when expanded -->
+        </div>
+        <div id="debt-schedule-load-more-wrap" class="hidden pt-1 text-center">
+          <button
+            type="button"
+            id="btn-load-more-schedule"
+            class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer transition-colors"
+          >
+            Load More Months
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
 </div>

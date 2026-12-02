@@ -435,6 +435,67 @@ export async function migrateLocalStorageToIndexedDB(): Promise<MigrationReport>
   }
 }
 
+export const DEBT_EXTRA_STORAGE_KEY = 'fet_debt_extra_v4';
+export const DEBT_STRATEGY_STORAGE_KEY = 'fet_debt_strategy_v4';
+
+export function loadDebtExtraPayment(): number {
+  if (typeof window === 'undefined') return 0;
+  try {
+    const raw = localStorage.getItem(DEBT_EXTRA_STORAGE_KEY);
+    if (raw === null) return 0;
+    const parsed = parseFloat(raw);
+    return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function saveDebtExtraPayment(amount: number): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const safe = Number.isFinite(amount) && amount >= 0 ? amount : 0;
+    localStorage.setItem(DEBT_EXTRA_STORAGE_KEY, safe.toString());
+    if (isIndexedDBAvailable()) {
+      saveProfileIDB({
+        debtSettings: {
+          strategy: loadDebtStrategy(),
+          extraMonthlyPayment: safe
+        }
+      }).catch(() => {});
+    }
+  } catch (e) {
+    console.error('Failed to save debt extra payment:', e);
+  }
+}
+
+export function loadDebtStrategy(): 'avalanche' | 'snowball' | 'foir' {
+  if (typeof window === 'undefined') return 'avalanche';
+  try {
+    const raw = localStorage.getItem(DEBT_STRATEGY_STORAGE_KEY);
+    if (raw === 'avalanche' || raw === 'snowball' || raw === 'foir') return raw;
+    return 'avalanche';
+  } catch {
+    return 'avalanche';
+  }
+}
+
+export function saveDebtStrategy(strategy: 'avalanche' | 'snowball' | 'foir'): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(DEBT_STRATEGY_STORAGE_KEY, strategy);
+    if (isIndexedDBAvailable()) {
+      saveProfileIDB({
+        debtSettings: {
+          strategy,
+          extraMonthlyPayment: loadDebtExtraPayment()
+        }
+      }).catch(() => {});
+    }
+  } catch (e) {
+    console.error('Failed to save debt strategy:', e);
+  }
+}
+
 // ---------------------------------------------------------------------------
 // BACKUP AND RESTORE ENGINE
 // ---------------------------------------------------------------------------
@@ -482,6 +543,14 @@ export async function exportFullBackupPayload(): Promise<BackupPayload> {
     if (rawIncome) profile.income = parseFloat(rawIncome) || 4200;
     const rawCur = localStorage.getItem('fet_currency_v4');
     if (rawCur) profile.currency = rawCur;
+  }
+
+  // Always include current persisted debtSettings in exported backup profile
+  if (typeof window !== 'undefined') {
+    profile.debtSettings = {
+      strategy: loadDebtStrategy(),
+      extraMonthlyPayment: loadDebtExtraPayment()
+    };
   }
 
   return {
@@ -718,6 +787,16 @@ export async function restoreFromBackupPayload(payload: BackupPayload): Promise<
       localStorage.setItem('fet_goals_v4', JSON.stringify(goals));
       if (profile.settings?.theme) localStorage.setItem('theme', profile.settings.theme);
       if (profile.settings?.language) localStorage.setItem('user_language', profile.settings.language);
+      if (profile.debtSettings && typeof profile.debtSettings === 'object') {
+        const s = profile.debtSettings.strategy;
+        if (s === 'avalanche' || s === 'snowball' || s === 'foir') {
+          saveDebtStrategy(s);
+        }
+        const ex = Number(profile.debtSettings.extraMonthlyPayment);
+        if (Number.isFinite(ex) && ex >= 0) {
+          saveDebtExtraPayment(ex);
+        }
+      }
     } catch (e) {
       console.warn('[Restore LocalStorage Mirror Warning]:', e);
     }
