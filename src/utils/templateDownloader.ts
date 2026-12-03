@@ -309,30 +309,9 @@ export async function generateExcelTemplate(templateId: string): Promise<void> {
   }
 
   if (templateId === 'excel-debt-snowball') {
-    const debtData = [
-      ['DEBT SNOWBALL & AVALANCHE PAYOFF CALCULATOR', '', '', '', '', ''],
-      ['Organize your debts by balance (Snowball) or interest rate (Avalanche)', '', '', '', '', ''],
-      [],
-      ['Monthly Snowball Acceleration Budget ($):', 300, '', '', '', ''],
-      [],
-      ['Debt Name / Creditor', 'Current Balance ($)', 'APR (%)', 'Min Payment ($)', 'Snowball Payment ($)', 'Total Monthly Allocation ($)'],
-      ['Credit Card A (Store Card)', 1200, 24.99, 45, '=B4', '=D7+E7'],
-      ['Credit Card B (Rewards)', 3400, 19.99, 95, 0, '=D8+E8'],
-      ['Auto Loan (Used Car)', 8500, 6.50, 220, 0, '=D9+E9'],
-      ['Student Loan', 14200, 4.80, 160, 0, '=D10+E10'],
-      [],
-      ['Total Debt Balances:', '=SUM(B7:B10)', '', '=SUM(D7:D10)', '=SUM(E7:E10)', '=SUM(F7:F10)'],
-      [],
-      ['HOW TO USE THE DEBT SNOWBALL METHOD:', '', '', '', '', ''],
-      ['1. Pay the minimum payment on all debts except the smallest balance.', '', '', '', '', ''],
-      ['2. Attack the smallest debt with your entire monthly snowball budget.', '', '', '', '', ''],
-      ['3. Once paid off, roll the entire payment into the next smallest debt!', '', '', '', '', '']
-    ];
-
-    const ws = XLSX.utils.aoa_to_sheet(debtData);
-    ws['!cols'] = [{ wch: 30 }, { wch: 20 }, { wch: 12 }, { wch: 16 }, { wch: 22 }, { wch: 26 }];
-    XLSX.utils.book_append_sheet(wb, ws, 'Debt Payoff Matrix');
-    XLSX.writeFile(wb, 'debt-snowball-calculator-freexpensetracker.xlsx');
+    const { buildDebtSnowballWorkbook } = await import('./debtExcelWorkbook');
+    const debtWb = buildDebtSnowballWorkbook(XLSX);
+    XLSX.writeFile(debtWb, 'debt-snowball-calculator-freexpensetracker.xlsx');
     return;
   }
 
