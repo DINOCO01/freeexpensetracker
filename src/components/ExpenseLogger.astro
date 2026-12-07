@@ -132,7 +132,7 @@ const { locale = DEFAULT_LOCALE } = Astro.props;
         <button
           type="button"
           data-preset-name={locale === 'fr' ? 'Loyer mensuel' : 'Monthly Rent'}
-          data-preset-amount="15000"
+          data-preset-amount={locale === 'hi' ? '15000' : '1500'}
           data-preset-category="Housing"
           class="btn-preset-chip px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors border border-slate-200 dark:border-slate-700 cursor-pointer"
         >
@@ -141,7 +141,7 @@ const { locale = DEFAULT_LOCALE } = Astro.props;
         <button
           type="button"
           data-preset-name={locale === 'fr' ? 'Courses supermarché' : 'Supermarket Groceries'}
-          data-preset-amount="3500"
+          data-preset-amount={locale === 'hi' ? '3500' : '350'}
           data-preset-category="Food"
           class="btn-preset-chip px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors border border-slate-200 dark:border-slate-700 cursor-pointer"
         >
@@ -150,7 +150,7 @@ const { locale = DEFAULT_LOCALE } = Astro.props;
         <button
           type="button"
           data-preset-name={locale === 'fr' ? 'Facture électricité' : 'Electricity Bill'}
-          data-preset-amount="1800"
+          data-preset-amount={locale === 'hi' ? '1800' : '140'}
           data-preset-category="Utilities"
           class="btn-preset-chip px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors border border-slate-200 dark:border-slate-700 cursor-pointer"
         >
@@ -159,7 +159,7 @@ const { locale = DEFAULT_LOCALE } = Astro.props;
         <button
           type="button"
           data-preset-name={locale === 'fr' ? 'Transports / Carburant' : 'Metro / Bus Pass'}
-          data-preset-amount="1200"
+          data-preset-amount={locale === 'hi' ? '1200' : '120'}
           data-preset-category="Transport"
           class="btn-preset-chip px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors border border-slate-200 dark:border-slate-700 cursor-pointer"
         >
@@ -168,7 +168,7 @@ const { locale = DEFAULT_LOCALE } = Astro.props;
         <button
           type="button"
           data-preset-name={locale === 'fr' ? 'Frais de voyage' : 'Travel & Vacation'}
-          data-preset-amount="2500"
+          data-preset-amount={locale === 'hi' ? '2500' : '250'}
           data-preset-category="Travel"
           class="btn-preset-chip px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors border border-slate-200 dark:border-slate-700 cursor-pointer"
         >
@@ -177,7 +177,7 @@ const { locale = DEFAULT_LOCALE } = Astro.props;
         <button
           type="button"
           data-preset-name={locale === 'fr' ? 'Épargne mensuelle' : 'Monthly Savings Deposit'}
-          data-preset-amount="5000"
+          data-preset-amount={locale === 'hi' ? '5000' : '500'}
           data-preset-category="Savings"
           class="btn-preset-chip px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 transition-colors border border-emerald-200 dark:border-emerald-800 cursor-pointer"
         >

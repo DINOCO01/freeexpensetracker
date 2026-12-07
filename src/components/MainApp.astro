@@ -155,6 +155,44 @@ const currencyLabel = currencyLabels[locale] || 'Change Currency';
 
       <!-- Smart Spending Suggestions & Alternatives in Last -->
       <SmartSuggestions locale={locale} />
+
+      <!-- Mobile-Accessible Tracker Summary, Key FAQs & Direct Guide Links (<640px) -->
+      <section
+        id="mobile-accessible-overview"
+        class="sm:hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-2xs space-y-3 text-xs text-slate-600 dark:text-slate-300"
+      >
+        <div class="space-y-1">
+          <h2 class="text-sm font-bold text-slate-900 dark:text-slate-100 font-['Outfit',sans-serif]">
+            {t('seoGuide.sec2Title', locale)}
+          </h2>
+          <p class="leading-relaxed">
+            {t('hero.description', locale)}
+          </p>
+        </div>
+
+        <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3">
+          <summary class="font-semibold text-slate-900 dark:text-slate-100 cursor-pointer">
+            {t('faq.q1', locale)}
+          </summary>
+          <p class="mt-2 leading-relaxed">{t('faq.a1', locale)}</p>
+        </details>
+
+        <details class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3">
+          <summary class="font-semibold text-slate-900 dark:text-slate-100 cursor-pointer">
+            {t('faq.q3', locale)}
+          </summary>
+          <p class="mt-2 leading-relaxed">{t('faq.a3', locale)}</p>
+        </details>
+
+        <div class="flex flex-wrap gap-2 pt-1">
+          <a href="/guides/" class="px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-semibold border border-emerald-200 dark:border-emerald-800">
+            Personal Finance Guides →
+          </a>
+          <a href="/templates/" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-semibold border border-slate-200 dark:border-slate-700">
+            Excel &amp; Sheets Templates →
+          </a>
+        </div>
+      </section>
     </section>
 
     <!-- TAB 2: Free Templates (Google Sheets, Excel & Printables) -->

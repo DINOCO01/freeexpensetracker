@@ -1,0 +1,73 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Navbar from '../../components/Navbar.astro';
+import Footer from '../../components/Footer.astro';
+import { getCanonicalUrl } from '../../utils/canonical';
+import { GUIDES_LIST } from '../../utils/blogArticles';
+
+const canonicalUrl = getCanonicalUrl('/guides/');
+const breadcrumbs = [
+  { name: 'Home', url: '/' },
+  { name: 'Guides', url: '/guides/' }
+];
+---
+
+<Layout
+  title="Personal Finance & Budgeting Guides | Free Expense Tracker"
+  description="Practical, math-backed personal finance guides covering payday automation, cash-flow leaks, Debt Avalanche vs. Snowball, emergency funds, and compounding."
+  canonicalUrl={canonicalUrl}
+  breadcrumbs={breadcrumbs}
+>
+  <Navbar />
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-10">
+    <nav class="flex items-center gap-2 text-xs text-slate-500 font-medium" aria-label="Breadcrumb">
+      <a href="/" class="hover:text-emerald-700 transition-colors">Home</a>
+      <span>/</span>
+      <span class="text-slate-900 dark:text-slate-100 font-semibold" aria-current="page">Guides</span>
+    </nav>
+
+    <header class="space-y-3 max-w-3xl">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+        <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+        <span>Personal Finance Library</span>
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight font-['Outfit',sans-serif]">
+        Practical Personal Finance &amp; Cash-Flow Guides
+      </h1>
+      <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+        Step-by-step explanations with transparent worked examples across cash flow, debt elimination, emergency reserves, and long-term compounding. Published for educational purposes by <a href="/about/" class="text-emerald-700 dark:text-emerald-400 font-semibold hover:underline">Prince Upadhyay</a>.
+      </p>
+    </header>
+
+    <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      {GUIDES_LIST.map((guide) => (
+        <article class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs flex flex-col justify-between space-y-4">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between text-[11px] font-semibold">
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                {guide.category}
+              </span>
+              <span class="text-slate-500">{guide.readTime}</span>
+            </div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 font-['Outfit',sans-serif] leading-snug">
+              <a href={`/guides/${guide.slug}/`} class="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors">
+                {guide.title}
+              </a>
+            </h2>
+            <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+              {guide.summary}
+            </p>
+          </div>
+          <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-semibold">
+            <a href={`/guides/${guide.slug}/`} class="text-emerald-700 dark:text-emerald-400 hover:underline">
+              Read Full Guide →
+            </a>
+          </div>
+        </article>
+      ))}
+    </section>
+  </main>
+
+  <Footer />
+</Layout>

@@ -4,6 +4,7 @@ import Navbar from '../../components/Navbar.astro';
 import Footer from '../../components/Footer.astro';
 import { getCanonicalUrl } from '../../utils/canonical';
 import { TEMPLATES_DATA, type TemplateData } from '../../data/templatesData';
+import { TEMPLATE_EXAMPLES } from '../../data/templateExamples';
 
 export function getStaticPaths() {
   return TEMPLATES_DATA.map((template) => ({
@@ -17,6 +18,7 @@ interface Props {
 }
 
 const { template } = Astro.props;
+const exampleData = TEMPLATE_EXAMPLES[template.slug];
 const downloadUrl = `/templates/${template.fileName}`;
 const canonicalUrl = getCanonicalUrl(`/templates/${template.slug}/`);
 
@@ -275,7 +277,7 @@ const howToSchema = template.howToUse && template.howToUse.length > 0 ? {
       </div>
 
       <p class="text-xs sm:text-sm text-slate-700 bg-emerald-50/60 border border-emerald-200/80 rounded-xl p-3 sm:p-4 leading-relaxed font-normal">
-        The <strong>{template.h1}</strong> is a free, pre-formatted spreadsheet for Microsoft Excel and Google Sheets designed to organize, calculate, and automate your personal finances. It features verified formulas, visual category charts, and customizable tracking columns, available for instant download with zero paywalls and no account registration (supported by non-intrusive Google AdSense advertising on the site).
+        {template.purpose} Available for instant offline download (Excel <code class="font-mono text-xs">.xlsx</code> &amp; Google Sheets compatible) with zero account registration, supported by Google AdSense.
       </p>
 
       <p class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-3xl">
@@ -1196,6 +1198,44 @@ const howToSchema = template.howToUse && template.howToUse.length > 0 ? {
         ))}
       </ul>
     </section>
+
+    {exampleData && (
+      <section class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs space-y-5">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2.5 text-slate-900">
+            <span class="text-xl">🧮</span>
+            <h2 class="text-lg sm:text-xl font-bold font-['Outfit',sans-serif]">
+              Worked Example &amp; Calculation Walkthrough
+            </h2>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600 font-medium">
+            {exampleData.scenario}
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Sample Inputs</h3>
+            <ul class="space-y-1.5 text-xs sm:text-sm text-slate-800 font-mono">
+              {exampleData.inputs.map((inp) => (
+                <li>• {inp}</li>
+              ))}
+            </ul>
+          </div>
+          <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 space-y-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-800">Expected Result</h3>
+            <p class="text-xs sm:text-sm text-emerald-950 font-semibold leading-relaxed">
+              {exampleData.outcome}
+            </p>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80 text-xs text-amber-900 space-y-1">
+          <strong>Assumptions &amp; Limitations:</strong>
+          <p class="leading-relaxed">{exampleData.limitations} Published for educational and personal planning purposes only; not financial or tax advice.</p>
+        </div>
+      </section>
+    )}
 
     <!-- SECOND CTA BLOCK: Prefer not to use a spreadsheet? -->
     <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-50 border border-emerald-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
