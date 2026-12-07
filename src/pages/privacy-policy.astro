@@ -30,7 +30,7 @@ import { getCanonicalUrl } from '../utils/canonical';
         Privacy Policy
       </h1>
       <p class="text-xs sm:text-sm text-slate-500 font-mono">
-        Last Updated: September 2026 • Effective Date: September 2026
+        Last Updated: December 2026 • Effective Date: December 2026
       </p>
     </section>
 
@@ -45,7 +45,7 @@ import { getCanonicalUrl } from '../utils/canonical';
         </h2>
       </div>
       <p class="text-xs sm:text-sm leading-relaxed text-slate-700">
-        At <strong>FreeExpenseTracker.com</strong>, we hold a radical commitment to user privacy: <strong>We do not collect, monetize, transmit, or store your personal financial data on any external server or database.</strong> All data entry, receipt scans, income calculations, and spreadsheets operate entirely within your browser memory.
+        At <strong>FreeExpenseTracker.com</strong>, your financial entries stay on your device: <strong>we do not collect, transmit, or store your personal financial records (transactions, receipts, or balances) on any external server or database.</strong> All data entry, receipt scans, income calculations, and spreadsheets operate within your browser. Standard website analytics and advertising services (Google Analytics and Google AdSense) are disclosed separately below.
       </p>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs">
         <div class="bg-white p-3 rounded-xl border border-emerald-200/80 shadow-2xs flex items-center gap-2 font-medium">
@@ -85,7 +85,7 @@ import { getCanonicalUrl } from '../utils/canonical';
           2. How Client-Side Storage Operates
         </h2>
         <p>
-          When you enter your take-home pay, record daily expenses, set budget targets, or simulate debt payoff schedules, that information is stored locally on your device via standard HTML5 <code class="font-mono text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded text-xs">localStorage</code>:
+          When you enter your take-home pay, record daily expenses, set budget targets, or simulate debt payoff schedules, that information is stored locally on your device via standard HTML5 <code class="font-mono text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded text-xs">IndexedDB</code> (<code class="font-mono text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded text-xs">FreeExpenseTrackerDB</code>) and <code class="font-mono text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded text-xs">localStorage</code>:
         </p>
         <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-600">
           <li><strong>Local Isolation:</strong> Your financial data remains inside your browser's private application sandbox. It cannot be accessed by other websites or read across different devices.</li>
@@ -109,11 +109,16 @@ import { getCanonicalUrl } from '../utils/canonical';
       <!-- Section 4 -->
       <section class="space-y-3">
         <h2 class="text-xl sm:text-2xl font-bold text-slate-900 font-['Outfit',sans-serif]">
-          4. Cookies & Third-Party Tracking
+          4. Cookies, Google AdSense &amp; Third-Party Advertising
         </h2>
         <p>
-          FreeExpenseTracker.com does not deploy cross-site advertising cookies, behavioral tracking pixels, or fingerprinting scripts. We do not participate in advertising networks or data broker exchanges. Local storage keys used by the application are strictly operational (for example, preserving your active currency preference across sessions), while website analytics are handled separately as described in the Google Analytics section below.
+          FreeExpenseTracker.com uses local storage keys strictly for application state (for example, preserving your active currency and language preferences across sessions). To support free access to our tools and templates without subscriptions, FreeExpenseTracker.com may display advertisements served by <strong>Google AdSense</strong>.
         </p>
+        <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-600">
+          <li><strong>Advertising Cookies &amp; Technologies:</strong> Third-party vendors, including Google, use cookies, web beacons, and similar technologies to serve ads based on a user&apos;s prior visits to this website or other websites on the internet.</li>
+          <li><strong>Personalized Advertising Signals:</strong> Google&apos;s use of advertising cookies enables it and its partners to serve ads to you based on your visit to FreeExpenseTracker.com and/or other sites, and may involve processing technical identifiers such as IP address, browser type, and device information. Your locally entered financial figures, receipts, and transactions are never shared with Google AdSense.</li>
+          <li><strong>Managing Ad Preferences &amp; Opt-Out:</strong> You may opt out of personalized advertising at any time by visiting <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer" class="text-emerald-700 font-medium underline">Google Ad Settings</a>, or opt out of a third-party vendor&apos;s use of cookies for personalized advertising by visiting <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer" class="text-emerald-700 font-medium underline">aboutads.info</a>. For more details on how Google processes data in advertising, review <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener noreferrer" class="text-emerald-700 font-medium underline">Google&apos;s Advertising Privacy &amp; Terms</a>.</li>
+        </ul>
       </section>
 
       <!-- Section 5 -->
@@ -150,7 +155,7 @@ import { getCanonicalUrl } from '../utils/canonical';
           7. Compliance with GDPR & CCPA
         </h2>
         <p class="text-xs sm:text-sm text-slate-600">
-          Under the General Data Protection Regulation (GDPR) and the California Consumer Privacy Act (CCPA), individuals have rights concerning access, rectification, portability, and erasure of personal data. Because FreeExpenseTracker.com does not collect, identify, or store any personal data on remote servers, your right to erasure is satisfied directly on your device via our one-click Reset feature.
+          Under the General Data Protection Regulation (GDPR) and the California Consumer Privacy Act (CCPA), individuals have rights concerning access, rectification, portability, and erasure of personal data. Because FreeExpenseTracker.com does not store your financial records on remote servers, your locally stored financial data can be erased directly on your device via our one-click Reset feature. For data processed by third-party analytics or advertising providers (Google Analytics and Google AdSense), you may exercise cookie controls in your browser or manage preferences via Google&apos;s privacy controls.
         </p>
       </section>
 

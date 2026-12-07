@@ -1100,8 +1100,8 @@ export const TEMPLATES_DATA_FR: TemplateDataFr[] = [
         "answer": "Oui, vous pouvez coupler ce défi avec notre modèle de défi bihebdomadaire en doublant les montants par période de paie."
       },
       {
-        "question": "Le fichier est-il totalement gratuit et sans publicité ?",
-        "answer": "Absolument. Comme tous les outils de Free Expense Tracker, ce classeur est 100 % gratuit, sans inscription, sans publicité et fonctionne en toute confidentialité."
+        "question": "Le fichier est-il totalement gratuit et sans inscription ?",
+        "answer": "Oui. Comme tous les outils de Free Expense Tracker, ce classeur est 100 % gratuit, sans abonnement ni inscription, et fonctionne localement dans votre navigateur. Le site peut afficher des annonces via Google AdSense pour financer l'accès gratuit."
       }
     ]
   },
