@@ -74,12 +74,12 @@ function buildDebtInputsSheet(XLSX: any): any {
 
   // Global configuration (rows 2..4 -> Excel rows 3..5)
   setText(ws, 2, 0, 'Start Date:', XLSX);
-  setCell(ws, 2, 1, { t: 'd', v: new Date(Date.UTC(2026, 11, 1)), z: FULL_DATE_FMT }, XLSX);
+  setCell(ws, 2, 1, { t: 'n', v: 46357, z: FULL_DATE_FMT }, XLSX);
   setText(ws, 2, 2, 'Format: YYYY-MM-DD', XLSX);
 
   setText(ws, 3, 0, 'Active Strategy:', XLSX);
   setText(ws, 3, 1, 'Snowball', XLSX);
-  setText(ws, 3, 2, 'Type "Snowball" or "Avalanche" (drives Dashboard & Schedule)', XLSX);
+  setText(ws, 3, 2, 'Select "Snowball" or "Avalanche" from the dropdown (drives Dashboard & Schedule)', XLSX);
 
   setText(ws, 4, 0, 'Extra Monthly Payment ($):', XLSX);
   setNum(ws, 4, 1, 300, XLSX, CURRENCY_FMT);
@@ -167,6 +167,7 @@ function writeAmortizationBlock(
     firstMonthRow: number; // 0-based row for Month 1
     startCol: number; // 0-based starting column for summary (9 cols: Month..Closing)
     rankFormulaForSlot: (debtExcelRow: number) => string;
+    strategyMode: 'snowball' | 'avalanche' | 'active';
     extraBudgetRef: string;
     includeDateCol: boolean;
   }
@@ -186,7 +187,7 @@ function writeAmortizationBlock(
   firstExcelRow: number;
   lastExcelRow: number;
 } {
-  const { headerRow, firstMonthRow, startCol, rankFormulaForSlot, extraBudgetRef, includeDateCol } = opts;
+  const { headerRow, firstMonthRow, startCol, rankFormulaForSlot, strategyMode, extraBudgetRef, includeDateCol } = opts;
   const rankRow = headerRow - 1;
   const rankExRow = rankRow + 1;
   const firstExRow = firstMonthRow + 1;
@@ -238,12 +239,25 @@ function writeAmortizationBlock(
   const detailStartCol = remEndCol + 1;
   const colsPerDebt = 5; // Open, Int, Min, Extra, Close
 
+  // Dynamic monthly rank helper block right after per-debt details (keeps J:U and V:CC coordinates intact)
+  const openStartCol = detailStartCol + MAX_DEBTS * colsPerDebt;
+  const openEndCol = openStartCol + MAX_DEBTS - 1;
+  const cOpenStart = colLetter(openStartCol);
+  const cOpenEnd = colLetter(openEndCol);
+
+  const rankStartCol = openEndCol + 1;
+  const rankEndCol = rankStartCol + MAX_DEBTS - 1;
+  const cRankStart = colLetter(rankStartCol);
+  const cRankEnd = colLetter(rankEndCol);
+
   const perDebtOpenCols: string[] = [];
   const perDebtIntCols: string[] = [];
   const perDebtMinCols: string[] = [];
   const perDebtExtraCols: string[] = [];
   const perDebtCloseCols: string[] = [];
   const remCols: string[] = [];
+  const openHelperCols: string[] = [];
+  const rankCols: string[] = [];
 
   for (let k = 0; k < MAX_DEBTS; k++) {
     const debtExRow = 8 + k;
@@ -271,6 +285,15 @@ function writeAmortizationBlock(
     setText(ws, headerRow, dc + 2, `D${k + 1} Min`, XLSX);
     setText(ws, headerRow, dc + 3, `D${k + 1} Extra`, XLSX);
     setText(ws, headerRow, dc + 4, `D${k + 1} Close`, XLSX);
+
+    const oc = openStartCol + k;
+    openHelperCols.push(colLetter(oc));
+    setFormula(ws, rankRow, oc, `N('Debt Inputs'!$C$${debtExRow})`, XLSX, PERCENT_FMT);
+    setText(ws, headerRow, oc, `Open_${k + 1}`, XLSX);
+
+    const rkc = rankStartCol + k;
+    rankCols.push(colLetter(rkc));
+    setText(ws, headerRow, rkc, `Rank_${k + 1}`, XLSX);
   }
 
   for (let m = 0; m < MAX_MONTHS; m++) {
@@ -308,8 +331,9 @@ function writeAmortizationBlock(
         setFormula(ws, r, dc, `${cDClose}${prevExRow}`, XLSX, CURRENCY_FMT);
       }
 
-      // Monthly interest (halted to 0 after negative amortization triggers; blank APR normalized via N())
-      const rawIntFormula = `IF(${cDOpen}${exRow}>0,ROUND(${cDOpen}${exRow}*N('Debt Inputs'!$C$${debtExRow})/12,2),0)`;
+      // Monthly interest (halted to 0 after negative amortization triggers; blank APR normalized via rankRow)
+      const aprCellRef = `$${openHelperCols[k]}$${rankExRow}`;
+      const rawIntFormula = `IF(${cDOpen}${exRow}>0,ROUND(${cDOpen}${exRow}*${aprCellRef}/12,2),0)`;
       setFormula(
         ws,
         r,
@@ -340,9 +364,10 @@ function writeAmortizationBlock(
         CURRENCY_FMT
       );
 
-      // Extra + rollover allocated sequentially by rank via SUMIF (0 if halted)
+      // Extra + rollover allocated sequentially by dynamic monthly rank via SUMIF (0 if halted)
+      const cRank = rankCols[k];
       const extraExpr = extraBudgetRef === '0' ? '0' : `N(${extraBudgetRef})`;
-      const rawExtraFormula = `IF(${cRem}${exRow}<=0,0,MIN(${cRem}${exRow},MAX(0,(SUMIF('Debt Inputs'!$B$8:$B$19,">0",'Debt Inputs'!$D$8:$D$19)+${extraExpr}-${cMin}${exRow})-SUMIF($${cRemStart}$${rankExRow}:$${cRemEnd}$${rankExRow},"<"&${cRem}$${rankExRow},$${cRemStart}${exRow}:$${cRemEnd}${exRow}))))`;
+      const rawExtraFormula = `IF(${cRem}${exRow}<=0,0,MIN(${cRem}${exRow},MAX(0,('Debt Inputs'!$D$20+${extraExpr}-${cMin}${exRow})-SUMIF($${cRankStart}${exRow}:$${cRankEnd}${exRow},"<"&${cRank}${exRow},$${cRemStart}${exRow}:$${cRemEnd}${exRow}))))`;
       setFormula(
         ws,
         r,
@@ -361,6 +386,32 @@ function writeAmortizationBlock(
         XLSX,
         CURRENCY_FMT
       );
+    }
+
+    // Contiguous Opening helper + Dynamic monthly priority rank (matches simulateDebtPayoff sortByStrategy)
+    for (let k = 0; k < MAX_DEBTS; k++) {
+      setFormula(ws, r, openStartCol + k, `${perDebtOpenCols[k]}${exRow}`, XLSX, CURRENCY_FMT);
+    }
+
+    for (let k = 0; k < MAX_DEBTS; k++) {
+      const cOpenK = openHelperCols[k];
+      const openK = `${cOpenK}${exRow}`;
+      const aprRange = `$${cOpenStart}$${rankExRow}:$${cOpenEnd}$${rankExRow}`;
+      const aprK = `$${cOpenK}$${rankExRow}`;
+      const openRange = `$${cOpenStart}${exRow}:$${cOpenEnd}${exRow}`;
+
+      const snowMain = `SUMPRODUCT((${openRange}>0)*((${openRange}<${openK})+(${openRange}=${openK})*(${aprRange}>${aprK})))`;
+      const avaMain = `SUMPRODUCT((${openRange}>0)*((${aprRange}>${aprK})+(${aprRange}=${aprK})*(${openRange}<${openK})))`;
+      const tieMain = `SUMPRODUCT(($${cOpenStart}${exRow}:${openK}=${openK})*($${cOpenStart}$${rankExRow}:${cOpenK}$${rankExRow}=${aprK}))`;
+
+      const rankFormula =
+        strategyMode === 'snowball'
+          ? `IF(${openK}<=0,99,${snowMain}+${tieMain})`
+          : strategyMode === 'avalanche'
+            ? `IF(${openK}<=0,99,${avaMain}+${tieMain})`
+            : `IF(${openK}<=0,99,IF('Debt Inputs'!$B$4="Avalanche",${avaMain},${snowMain})+${tieMain})`;
+
+      setFormula(ws, r, rankStartCol + k, rankFormula, XLSX, INT_FMT);
     }
 
     // Portfolio monthly summary formulas
@@ -407,6 +458,7 @@ function buildRepaymentScheduleSheet(XLSX: any): { ws: any; meta: ReturnType<typ
     firstMonthRow: 4,
     startCol: 0,
     rankFormulaForSlot: (debtExRow) => `'Debt Inputs'!H${debtExRow}`,
+    strategyMode: 'active',
     extraBudgetRef: `'Debt Inputs'!$B$5`,
     includeDateCol: true
   });
@@ -414,9 +466,10 @@ function buildRepaymentScheduleSheet(XLSX: any): { ws: any; meta: ReturnType<typ
   const colWidths = [
     10, 12, 18, 18, 18, 18, 18, 18, 18,
     ...Array(MAX_DEBTS).fill({ wch: 12, hidden: true }),
-    ...Array(MAX_DEBTS * 5).fill(14)
+    ...Array(MAX_DEBTS * 5).fill({ wch: 14, hidden: true }),
+    ...Array(MAX_DEBTS * 2).fill({ wch: 10, hidden: true })
   ];
-  finalizeSheet(ws, 4 + MAX_MONTHS - 1, 9 + MAX_DEBTS + MAX_DEBTS * 5 - 1, colWidths, XLSX);
+  finalizeSheet(ws, 4 + MAX_MONTHS - 1, 9 + MAX_DEBTS + MAX_DEBTS * 5 + MAX_DEBTS * 2 - 1, colWidths, XLSX);
   return { ws, meta };
 }
 
@@ -440,16 +493,18 @@ function buildStrategyComparisonSheet(XLSX: any): {
     firstMonthRow: 16,
     startCol: 0,
     rankFormulaForSlot: (r) => `'Debt Inputs'!F${r}`,
+    strategyMode: 'snowball',
     extraBudgetRef: `'Debt Inputs'!$B$5`,
     includeDateCol: false
   });
 
-  const avaBlockStart = 8 + MAX_DEBTS + MAX_DEBTS * 5 + 1;
+  const avaBlockStart = 8 + MAX_DEBTS + MAX_DEBTS * 5 + MAX_DEBTS * 2 + 1;
   const avaMeta = writeAmortizationBlock(ws, XLSX, {
     headerRow: 15,
     firstMonthRow: 16,
     startCol: avaBlockStart,
     rankFormulaForSlot: (r) => `'Debt Inputs'!G${r}`,
+    strategyMode: 'avalanche',
     extraBudgetRef: `'Debt Inputs'!$B$5`,
     includeDateCol: false
   });
@@ -460,6 +515,7 @@ function buildStrategyComparisonSheet(XLSX: any): {
     firstMonthRow: 16,
     startCol: minBlockStart,
     rankFormulaForSlot: (r) => `'Debt Inputs'!G${r}`,
+    strategyMode: 'avalanche',
     extraBudgetRef: '0',
     includeDateCol: false
   });
@@ -601,7 +657,7 @@ function buildDashboardSheet(
     ws,
     2,
     0,
-    `IF('Debt Inputs'!$B$20<=0,"STATUS: No active debt balances entered.",IF($B$7="N/A","WARNING: Monthly budget does not exceed monthly interest (Negative Amortization). Increase Minimums or Extra Payment.",IF('Repayment Schedule'!${schedMeta.summaryCols.close}${schedMeta.lastExcelRow}>0,"NOTICE: Payoff exceeds 360-month schedule capacity.","STATUS: On track for complete debt freedom.")))`,
+    `IF('Debt Inputs'!$B$20<=0,"STATUS: No active debt balances entered.",IF($B$7="N/A","WARNING: Negative Amortization detected (at least one active period has monthly budget <= monthly interest). Increase Minimums or Extra Payment.",IF('Repayment Schedule'!${schedMeta.summaryCols.close}${schedMeta.lastExcelRow}>0,"NOTICE: Payoff exceeds 360-month schedule capacity.","STATUS: On track for complete debt freedom.")))`,
     XLSX
   );
 
@@ -704,7 +760,7 @@ function buildDashboardSheet(
       ws,
       r,
       5,
-      `IF(N('Debt Inputs'!B${inRow})<=0,"—",IF($B$7="N/A","N/A",IF('Repayment Schedule'!${cClose}${schedMeta.lastExcelRow}>0,"360+",MATCH(0,${closeRange},0))))`,
+      `IF(N('Debt Inputs'!B${inRow})<=0,"—",IF('Repayment Schedule'!${cClose}${schedMeta.lastExcelRow}>0,IF($B$7="N/A","N/A","360+"),MATCH(0,${closeRange},0)))`,
       XLSX,
       INT_FMT
     );
@@ -716,7 +772,7 @@ function buildDashboardSheet(
       XLSX,
       DATE_FMT
     );
-    setFormula(ws, r, 7, `IF(N('Debt Inputs'!B${inRow})<=0,0,IF($B$7="N/A","N/A",SUM(${intRange})))`, XLSX, CURRENCY_FMT);
+    setFormula(ws, r, 7, `IF(N('Debt Inputs'!B${inRow})<=0,0,IF(AND($B$7="N/A",'Repayment Schedule'!${cClose}${schedMeta.lastExcelRow}>0),"N/A",SUM(${intRange})))`, XLSX, CURRENCY_FMT);
   }
 
   // Visual Progress Trajectory Table (Annual / Milestone Progress Chart Data)
@@ -761,14 +817,14 @@ function buildInstructionsSheet(XLSX: any): any {
     [],
     ['1. ENTER YOUR DEBTS (Debt Inputs tab)'],
     ['- Set your Start Date in cell B3 (YYYY-MM-DD).'],
-    ['- Choose your Active Strategy in cell B4: type "Snowball" (smallest balance first) or "Avalanche" (highest APR first).'],
+    ['- Choose your Active Strategy in cell B4: select "Snowball" (smallest balance first) or "Avalanche" (highest APR first) from the dropdown.'],
     ['- Enter your Extra Monthly Payment in cell B5 (any amount above your combined minimums).'],
     ['- Enter up to 12 debts in rows 8–19 (Name, Starting Balance, APR as a percentage like 19.99%, Minimum Payment).'],
     ['- Leave unused debt rows at $0 balance.'],
     [],
     ['2. REVIEW YOUR DASHBOARD (Dashboard tab)'],
     ['- View your Debt-Free Date, Months to Payoff, Total Interest, Interest Saved, and Individual Debt Payoff Dates.'],
-    ['- If your total monthly budget does not exceed Month 1 interest, a Negative Amortization warning appears instead of a payoff date.'],
+    ['- Negative Amortization is checked in every month across the 360-month schedule (not only Month 1): if remaining active monthly budget no longer exceeds active monthly interest at any point, a Negative Amortization warning appears and unpaid debts display N/A while already-paid debts keep their payoff month.'],
     ['- The Dashboard is formatted for clean 1-page PDF/print output.'],
     [],
     ['3. INSPECT MONTH-BY-MONTH AMORTIZATION (Repayment Schedule tab)'],
@@ -802,4 +858,395 @@ export function buildDebtSnowballWorkbook(XLSX: any): any {
   XLSX.utils.book_append_sheet(wb, wsInstructions, 'Instructions');
 
   return wb;
+}
+
+export interface XlsxZipCodec {
+  inflateRaw?: (data: Uint8Array) => Uint8Array | Promise<Uint8Array>;
+  deflateRaw?: (data: Uint8Array) => Uint8Array | Promise<Uint8Array>;
+}
+
+async function defaultInflateRaw(data: Uint8Array): Promise<Uint8Array> {
+  const ds = new DecompressionStream('deflate-raw');
+  const writer = ds.writable.getWriter();
+  writer.write(new Uint8Array(data));
+  writer.close();
+  return new Uint8Array(await new Response(ds.readable).arrayBuffer());
+}
+
+async function defaultDeflateRaw(data: Uint8Array): Promise<Uint8Array> {
+  const cs = new CompressionStream('deflate-raw');
+  const writer = cs.writable.getWriter();
+  writer.write(new Uint8Array(data));
+  writer.close();
+  return new Uint8Array(await new Response(cs.readable).arrayBuffer());
+}
+
+function crc32Bytes(buf: Uint8Array): number {
+  let c = 0xffffffff;
+  for (let i = 0; i < buf.length; i++) {
+    c ^= buf[i];
+    for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (c & 1 ? 0xedb88320 : 0);
+  }
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+/**
+ * Applies OOXML enhancements (calcPr, frozen panes, data validation dropdown,
+ * conditional formatting, and blue input / header / output / total styling) to a
+ * SheetJS-generated Debt Snowball .xlsx byte buffer. Shared by both the static
+ * build script and the browser offline fallback.
+ */
+export async function enhanceDebtSnowballXlsxBytes(
+  rawBytes: Uint8Array,
+  codec?: XlsxZipCodec
+): Promise<Uint8Array> {
+  const inflate = codec?.inflateRaw ?? defaultInflateRaw;
+  const deflate = codec?.deflateRaw ?? defaultDeflateRaw;
+  const dec = new TextDecoder('utf-8');
+  const enc = new TextEncoder();
+  const dv = new DataView(rawBytes.buffer, rawBytes.byteOffset, rawBytes.byteLength);
+
+  let eocd = -1;
+  for (let i = rawBytes.length - 22; i >= Math.max(0, rawBytes.length - 65557); i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) {
+      eocd = i;
+      break;
+    }
+  }
+  if (eocd === -1) throw new Error('Invalid ZIP: EOCD not found');
+  const cdOffset = dv.getUint32(eocd + 16, true);
+  const totalEntries = dv.getUint16(eocd + 10, true);
+
+  const entries: Array<{ name: string; data: Uint8Array }> = [];
+  let pos = cdOffset;
+  for (let i = 0; i < totalEntries; i++) {
+    if (dv.getUint32(pos, true) !== 0x02014b50) throw new Error('Invalid central directory header');
+    const method = dv.getUint16(pos + 10, true);
+    const compSize = dv.getUint32(pos + 20, true);
+    const nameLen = dv.getUint16(pos + 28, true);
+    const extraLen = dv.getUint16(pos + 30, true);
+    const commentLen = dv.getUint16(pos + 32, true);
+    const localOffset = dv.getUint32(pos + 42, true);
+    const name = dec.decode(rawBytes.subarray(pos + 46, pos + 46 + nameLen));
+    pos += 46 + nameLen + extraLen + commentLen;
+
+    const lNameLen = dv.getUint16(localOffset + 26, true);
+    const lExtraLen = dv.getUint16(localOffset + 28, true);
+    const dataStart = localOffset + 30 + lNameLen + lExtraLen;
+    const rawData = rawBytes.subarray(dataStart, dataStart + compSize);
+    const data = method === 8 ? await inflate(rawData) : new Uint8Array(rawData);
+    entries.push({ name, data });
+  }
+
+  const patchSheet = (
+    sheetFile: string,
+    opts: { freezeRow: number; dataValidationXml?: string; condFmtXml?: string }
+  ) => {
+    const ent = entries.find((e) => e.name === sheetFile);
+    if (!ent) return;
+    let xml = dec.decode(ent.data);
+    if (opts.freezeRow > 0) {
+      const paneXml = `<sheetViews><sheetView workbookViewId="0"><pane ySplit="${opts.freezeRow}" topLeftCell="A${opts.freezeRow + 1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>`;
+      if (xml.includes('<sheetViews>')) {
+        xml = xml.replace(/<sheetViews>[\s\S]*?<\/sheetViews>/, paneXml);
+      } else {
+        xml = xml.replace('<sheetData>', `${paneXml}<sheetData>`);
+      }
+    }
+    const extraXml = `${opts.dataValidationXml ?? ''}${opts.condFmtXml ?? ''}`;
+    if (extraXml) {
+      if (xml.includes('<pageMargins')) {
+        xml = xml.replace('<pageMargins', `${extraXml}<pageMargins`);
+      } else {
+        xml = xml.replace('</worksheet>', `${extraXml}</worksheet>`);
+      }
+    }
+    ent.data = enc.encode(xml);
+  };
+
+  patchSheet('xl/worksheets/sheet1.xml', {
+    freezeRow: 12,
+    condFmtXml:
+      '<conditionalFormatting sqref="A3"><cfRule type="containsText" dxfId="0" priority="1" operator="containsText" text="WARNING"><formula>NOT(ISERROR(SEARCH("WARNING",A3)))</formula></cfRule></conditionalFormatting>'
+  });
+  patchSheet('xl/worksheets/sheet2.xml', {
+    freezeRow: 7,
+    dataValidationXml:
+      '<dataValidations count="1"><dataValidation type="list" allowBlank="0" showInputMessage="1" showErrorMessage="1" sqref="B4"><formula1>"Snowball,Avalanche"</formula1></dataValidation></dataValidations>'
+  });
+  patchSheet('xl/worksheets/sheet3.xml', { freezeRow: 4 });
+  patchSheet('xl/worksheets/sheet4.xml', {
+    freezeRow: 4,
+    condFmtXml:
+      '<conditionalFormatting sqref="B5:D5"><cfRule type="cellIs" dxfId="0" priority="1" operator="equal"><formula>"Negative Amortization"</formula></cfRule></conditionalFormatting>'
+  });
+  patchSheet('xl/worksheets/sheet5.xml', { freezeRow: 1 });
+
+  const wbEnt = entries.find((e) => e.name === 'xl/workbook.xml');
+  if (wbEnt) {
+    let wbXml = dec.decode(wbEnt.data);
+    const calcPrXml = '<calcPr calcId="191029" calcMode="auto" fullCalcOnLoad="1" forceFullCalc="1"/>';
+    if (/<calcPr\b[^>]*\/>/.test(wbXml)) {
+      wbXml = wbXml.replace(/<calcPr\b[^>]*\/>/, calcPrXml);
+    } else {
+      wbXml = wbXml.replace('</workbook>', `${calcPrXml}</workbook>`);
+    }
+    wbEnt.data = enc.encode(wbXml);
+  }
+
+  const stylesEnt = entries.find((e) => e.name === 'xl/styles.xml');
+  if (stylesEnt) {
+    let sXml = dec.decode(stylesEnt.data);
+    if (sXml.includes('<dxfs count="0"/>')) {
+      sXml = sXml.replace(
+        '<dxfs count="0"/>',
+        '<dxfs count="1"><dxf><font><b/><color rgb="FF991B1B"/></font><fill><patternFill patternType="solid"><bgColor rgb="FFFEE2E2"/></patternFill></fill></dxf></dxfs>'
+      );
+    }
+
+    const cellXfsStart = sXml.indexOf('<cellXfs');
+    const existingXfs = [...sXml.matchAll(/<xf\b([^>]*)\/>/g)]
+      .filter((m) => (m.index ?? 0) > cellXfsStart)
+      .map((m) => {
+        const nf = m[1].match(/numFmtId="(\d+)"/);
+        return nf ? nf[1] : '0';
+      });
+
+    const baseFont = Number((sXml.match(/<fonts count="(\d+)"/) || [, 1])[1]);
+    const extraFonts = [
+      '<font><b/><sz val="14"/><color rgb="FF0F172A"/><name val="Calibri"/></font>',
+      '<font><b/><sz val="11"/><color rgb="FF1E293B"/><name val="Calibri"/></font>',
+      '<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>',
+      '<font><sz val="11"/><color rgb="FF1D4ED8"/><name val="Calibri"/></font>',
+      '<font><b/><sz val="11"/><color rgb="FF0F172A"/><name val="Calibri"/></font>',
+      '<font><i/><sz val="10"/><color rgb="FF475569"/><name val="Calibri"/></font>'
+    ];
+    sXml = sXml.replace(
+      /<fonts count="\d+">([\s\S]*?)<\/fonts>/,
+      `<fonts count="${baseFont + extraFonts.length}">$1${extraFonts.join('')}</fonts>`
+    );
+
+    const baseFill = Number((sXml.match(/<fills count="(\d+)"/) || [, 2])[1]);
+    const extraFills = [
+      '<fill><patternFill patternType="solid"><fgColor rgb="FF1E3A8A"/><bgColor indexed="64"/></patternFill></fill>',
+      '<fill><patternFill patternType="solid"><fgColor rgb="FFE2E8F0"/><bgColor indexed="64"/></patternFill></fill>',
+      '<fill><patternFill patternType="solid"><fgColor rgb="FFDBEAFE"/><bgColor indexed="64"/></patternFill></fill>',
+      '<fill><patternFill patternType="solid"><fgColor rgb="FFF1F5F9"/><bgColor indexed="64"/></patternFill></fill>',
+      '<fill><patternFill patternType="solid"><fgColor rgb="FFF8FAFC"/><bgColor indexed="64"/></patternFill></fill>'
+    ];
+    sXml = sXml.replace(
+      /<fills count="\d+">([\s\S]*?)<\/fills>/,
+      `<fills count="${baseFill + extraFills.length}">$1${extraFills.join('')}</fills>`
+    );
+
+    const baseBorder = Number((sXml.match(/<borders count="(\d+)"/) || [, 1])[1]);
+    const extraBorders = [
+      '<border><left style="thin"><color rgb="FFCBD5E1"/></left><right style="thin"><color rgb="FFCBD5E1"/></right><top style="thin"><color rgb="FFCBD5E1"/></top><bottom style="thin"><color rgb="FFCBD5E1"/></bottom><diagonal/></border>',
+      '<border><left style="thin"><color rgb="FF93C5FD"/></left><right style="thin"><color rgb="FF93C5FD"/></right><top style="thin"><color rgb="FF93C5FD"/></top><bottom style="thin"><color rgb="FF93C5FD"/></bottom><diagonal/></border>',
+      '<border><left/><right/><top style="thin"><color rgb="FF64748B"/></top><bottom style="double"><color rgb="FF0F172A"/></bottom><diagonal/></border>'
+    ];
+    sXml = sXml.replace(
+      /<borders count="\d+">([\s\S]*?)<\/borders>/,
+      `<borders count="${baseBorder + extraBorders.length}">$1${extraBorders.join('')}</borders>`
+    );
+
+    const roleSpec: Record<string, { fontId: number; fillId: number; borderId: number }> = {
+      title: { fontId: baseFont + 0, fillId: 0, borderId: 0 },
+      section: { fontId: baseFont + 1, fillId: baseFill + 1, borderId: baseBorder + 0 },
+      header: { fontId: baseFont + 2, fillId: baseFill + 0, borderId: baseBorder + 0 },
+      input: { fontId: baseFont + 3, fillId: baseFill + 2, borderId: baseBorder + 1 },
+      output: { fontId: 0, fillId: 0, borderId: baseBorder + 0 },
+      outputZebra: { fontId: 0, fillId: baseFill + 4, borderId: baseBorder + 0 },
+      outputBold: { fontId: baseFont + 4, fillId: 0, borderId: baseBorder + 0 },
+      labelBold: { fontId: baseFont + 4, fillId: baseFill + 4, borderId: baseBorder + 0 },
+      total: { fontId: baseFont + 4, fillId: baseFill + 3, borderId: baseBorder + 2 },
+      subtle: { fontId: baseFont + 5, fillId: 0, borderId: 0 }
+    };
+
+    const appendedXfs: string[] = [];
+    const xfCache = new Map<string, number>();
+    const getXfIndex = (origStyleIdx: string, role: string): number => {
+      const numFmtId = existingXfs[Number(origStyleIdx || 0)] || '0';
+      const key = `${numFmtId}|${role}`;
+      const hit = xfCache.get(key);
+      if (hit !== undefined) return hit;
+      const spec = roleSpec[role];
+      const idx = existingXfs.length + appendedXfs.length;
+      appendedXfs.push(
+        `<xf numFmtId="${numFmtId}" fontId="${spec.fontId}" fillId="${spec.fillId}" borderId="${spec.borderId}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"/>`
+      );
+      xfCache.set(key, idx);
+      return idx;
+    };
+
+    const applySheetRoles = (sheetFile: string, roleResolver: (col: string, row: number) => string | null) => {
+      const ent = entries.find((e) => e.name === sheetFile);
+      if (!ent) return;
+      let xml = dec.decode(ent.data);
+      xml = xml.replace(/<c r="([A-Z]+)(\d+)"([^>]*)>/g, (full, colStr, rowStr, attrs) => {
+        const role = roleResolver(colStr, Number(rowStr));
+        if (!role) return full;
+        const sMatch = attrs.match(/\bs="(\d+)"/);
+        const origS = sMatch ? sMatch[1] : '0';
+        const newS = getXfIndex(origS, role);
+        const newAttrs = sMatch ? attrs.replace(/\bs="\d+"/, `s="${newS}"`) : ` s="${newS}"${attrs}`;
+        return `<c r="${colStr}${rowStr}"${newAttrs}>`;
+      });
+      ent.data = enc.encode(xml);
+    };
+
+    const colIdx = (colStr: string) => {
+      let n = 0;
+      for (let i = 0; i < colStr.length; i++) n = n * 26 + (colStr.charCodeAt(i) - 64);
+      return n - 1;
+    };
+
+    applySheetRoles('xl/worksheets/sheet1.xml', (col, row) => {
+      const c = colIdx(col);
+      if (row === 1 && c === 0) return 'title';
+      if (row === 2 && c === 0) return 'subtle';
+      if (row === 3 && c === 0) return 'total';
+      if (row >= 5 && row <= 9) {
+        if (c === 0 || c === 2) return 'labelBold';
+        if (c === 1 || c === 3) return 'outputBold';
+      }
+      if (row === 11 && c === 0) return 'section';
+      if (row === 12 && c <= 7) return 'header';
+      if (row >= 13 && row <= 24 && c <= 7) return row % 2 === 1 ? 'output' : 'outputZebra';
+      if (row === 26 && c === 0) return 'section';
+      if (row === 27 && c <= 3) return 'header';
+      if (row >= 28 && row <= 36 && c <= 3) return row % 2 === 0 ? 'output' : 'outputZebra';
+      return null;
+    });
+
+    applySheetRoles('xl/worksheets/sheet2.xml', (col, row) => {
+      const c = colIdx(col);
+      if (row === 1 && c === 0) return 'title';
+      if (row === 2 && c === 0) return 'subtle';
+      if (row >= 3 && row <= 5) {
+        if (c === 0) return 'labelBold';
+        if (c === 1) return 'input';
+        if (c === 2) return 'subtle';
+      }
+      if (row === 7 && c <= 7) return 'header';
+      if (row >= 8 && row <= 19) {
+        if (c <= 3) return 'input';
+        if (c <= 7) return 'outputZebra';
+      }
+      if (row === 20 && c <= 5) return 'total';
+      return null;
+    });
+
+    applySheetRoles('xl/worksheets/sheet3.xml', (col, row) => {
+      const c = colIdx(col);
+      if (row === 1 && c === 0) return 'title';
+      if (row === 2 && c === 0) return 'subtle';
+      if (row === 4 && c <= 8) return 'header';
+      if (row >= 5 && row <= 364 && c <= 8) return row % 2 === 1 ? 'output' : 'outputZebra';
+      return null;
+    });
+
+    applySheetRoles('xl/worksheets/sheet4.xml', (col, row) => {
+      const c = colIdx(col);
+      if (row === 1 && c === 0) return 'title';
+      if (row === 2 && c === 0) return 'subtle';
+      if (row === 4 && c <= 3) return 'header';
+      if (row >= 5 && row <= 12 && c <= 3) return c === 0 ? 'labelBold' : 'output';
+      if (row === 14 && c === 0) return 'section';
+      return null;
+    });
+
+    applySheetRoles('xl/worksheets/sheet5.xml', (col, row) => {
+      if (col !== 'A') return null;
+      if (row === 1) return 'title';
+      if (row === 2) return 'subtle';
+      if (row === 4 || row === 11 || row === 16 || row === 20) return 'section';
+      return null;
+    });
+
+    if (appendedXfs.length > 0) {
+      sXml = sXml.replace(
+        /<cellXfs count="\d+">([\s\S]*?)<\/cellXfs>/,
+        `<cellXfs count="${existingXfs.length + appendedXfs.length}">$1${appendedXfs.join('')}</cellXfs>`
+      );
+    }
+    stylesEnt.data = enc.encode(sXml);
+  }
+
+  const parts: Uint8Array[] = [];
+  const centrals: Uint8Array[] = [];
+  let offset = 0;
+
+  for (const e of entries) {
+    const nameBytes = enc.encode(e.name);
+    const comp = await deflate(e.data);
+    const crc = crc32Bytes(e.data);
+
+    const local = new Uint8Array(30 + nameBytes.length);
+    const ldv = new DataView(local.buffer);
+    ldv.setUint32(0, 0x04034b50, true);
+    ldv.setUint16(4, 20, true);
+    ldv.setUint16(6, 0, true);
+    ldv.setUint16(8, 8, true);
+    ldv.setUint16(10, 0, true);
+    ldv.setUint16(12, 0, true);
+    ldv.setUint32(14, crc, true);
+    ldv.setUint32(18, comp.length, true);
+    ldv.setUint32(22, e.data.length, true);
+    ldv.setUint16(26, nameBytes.length, true);
+    ldv.setUint16(28, 0, true);
+    local.set(nameBytes, 30);
+    parts.push(local, comp);
+
+    const central = new Uint8Array(46 + nameBytes.length);
+    const cdv = new DataView(central.buffer);
+    cdv.setUint32(0, 0x02014b50, true);
+    cdv.setUint16(4, 20, true);
+    cdv.setUint16(6, 20, true);
+    cdv.setUint16(8, 0, true);
+    cdv.setUint16(10, 8, true);
+    cdv.setUint16(12, 0, true);
+    cdv.setUint16(14, 0, true);
+    cdv.setUint32(16, crc, true);
+    cdv.setUint32(20, comp.length, true);
+    cdv.setUint32(24, e.data.length, true);
+    cdv.setUint16(28, nameBytes.length, true);
+    cdv.setUint16(30, 0, true);
+    cdv.setUint16(32, 0, true);
+    cdv.setUint16(34, 0, true);
+    cdv.setUint16(36, 0, true);
+    cdv.setUint32(38, 0, true);
+    cdv.setUint32(42, offset, true);
+    central.set(nameBytes, 46);
+    centrals.push(central);
+
+    offset += local.length + comp.length;
+  }
+
+  let cdLen = 0;
+  for (const c of centrals) cdLen += c.length;
+  const eocdOut = new Uint8Array(22);
+  const edv = new DataView(eocdOut.buffer);
+  edv.setUint32(0, 0x06054b50, true);
+  edv.setUint16(4, 0, true);
+  edv.setUint16(6, 0, true);
+  edv.setUint16(8, entries.length, true);
+  edv.setUint16(10, entries.length, true);
+  edv.setUint32(12, cdLen, true);
+  edv.setUint32(16, offset, true);
+  edv.setUint16(20, 0, true);
+
+  let totalLen = offset + cdLen + 22;
+  const out = new Uint8Array(totalLen);
+  let cursor = 0;
+  for (const p of parts) {
+    out.set(p, cursor);
+    cursor += p.length;
+  }
+  for (const c of centrals) {
+    out.set(c, cursor);
+    cursor += c.length;
+  }
+  out.set(eocdOut, cursor);
+  return out;
 }

@@ -326,9 +326,21 @@ export async function generateExcelTemplate(templateId: string): Promise<void> {
     } catch {
       // Fallback to client-side generation if offline
     }
-    const { buildDebtSnowballWorkbook } = await import('./debtExcelWorkbook');
+    const { buildDebtSnowballWorkbook, enhanceDebtSnowballXlsxBytes } = await import('./debtExcelWorkbook');
     const debtWb = buildDebtSnowballWorkbook(XLSX);
-    XLSX.writeFile(debtWb, '02_US_Debt_Snowball.xlsx', { compression: true, cellStyles: true });
+    const rawArray = XLSX.write(debtWb, { type: 'array', bookType: 'xlsx', compression: true, cellStyles: true });
+    const enhancedBytes = await enhanceDebtSnowballXlsxBytes(new Uint8Array(rawArray));
+    const blob = new Blob([enhancedBytes], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = '02_US_Debt_Snowball.xlsx';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
     return;
   }
 

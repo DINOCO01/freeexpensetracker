@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import * as XLSX from 'xlsx';
-import { buildDebtSnowballWorkbook } from '../src/utils/debtExcelWorkbook.ts';
+import { buildDebtSnowballWorkbook, enhanceDebtSnowballXlsxBytes } from '../src/utils/debtExcelWorkbook.ts';
 import { compareDebtStrategies, simulateDebtPayoff } from '../src/utils/debtPayoff.ts';
 
 let passed = 0;
@@ -134,10 +134,10 @@ check(
 check(
   '11. FIX 1: Zero-balance debts excluded from baseline minimum budget via SUMIF(>0)',
   wsIn['D20']?.f === 'SUMIF(B8:B19,">0",D8:D19)' &&
-    wsSched['Y5']?.f?.includes('SUMIF(\'Debt Inputs\'!$B$8:$B$19,">0",\'Debt Inputs\'!$D$8:$D$19)') &&
-    wsComp['X17']?.f?.includes('SUMIF(\'Debt Inputs\'!$B$8:$B$19,">0",\'Debt Inputs\'!$D$8:$D$19)') &&
-    wsComp['DA17']?.f?.includes('SUMIF(\'Debt Inputs\'!$B$8:$B$19,">0",\'Debt Inputs\'!$D$8:$D$19)') &&
-    wsComp['GD17']?.f?.includes('SUMIF(\'Debt Inputs\'!$B$8:$B$19,">0",\'Debt Inputs\'!$D$8:$D$19)')
+    wsSched['Y5']?.f?.includes("'Debt Inputs'!$D$20") &&
+    wsComp['X17']?.f?.includes("'Debt Inputs'!$D$20") &&
+    wsComp['DY17']?.f?.includes("'Debt Inputs'!$D$20") &&
+    wsComp['HZ17']?.f?.includes("'Debt Inputs'!$D$20")
 );
 
 check(
@@ -249,6 +249,17 @@ function createFormulaEvaluator(workbook) {
       if (s[i] === '"') inStr = !inStr;
       if (!inStr) {
         if (s[i] === ')') depth++; else if (s[i] === '(') depth--;
+        else if (depth === 0 && s[i] === '+') {
+          const L = evalArrayExpr(s.slice(0, i), sheet), R = evalArrayExpr(s.slice(i + 1), sheet);
+          return L.map((v, idx) => Number(v) + Number(R[idx]));
+        }
+      }
+    }
+    depth = 0; inStr = false;
+    for (let i = s.length - 1; i >= 0; i--) {
+      if (s[i] === '"') inStr = !inStr;
+      if (!inStr) {
+        if (s[i] === ')') depth++; else if (s[i] === '(') depth--;
         else if (depth === 0 && s[i] === '*') {
           const L = evalArrayExpr(s.slice(0, i), sheet), R = evalArrayExpr(s.slice(i + 1), sheet);
           return L.map((v, idx) => Number(v) * Number(R[idx]));
@@ -350,19 +361,37 @@ function evalWorkbookScenario(strategy, extra, debts) {
     wsIn[`D${r}`] = { t: 'n', v: d.minimumPayment };
   });
   const ev = createFormulaEvaluator(wbCase);
+  const monthly = [];
   for (let m = 0; m < 360; m++) {
-    ev.getVal('Repayment Schedule', `I${5 + m}`);
+    const r = 5 + m;
+    const open = Number(ev.getVal('Repayment Schedule', `C${r}`) || 0);
+    const interest = Number(ev.getVal('Repayment Schedule', `D${r}`) || 0);
+    const minPay = Number(ev.getVal('Repayment Schedule', `E${r}`) || 0);
+    const extraPay = Number(ev.getVal('Repayment Schedule', `F${r}`) || 0);
+    const totalPay = Number(ev.getVal('Repayment Schedule', `G${r}`) || 0);
+    const prinRed = Number(ev.getVal('Repayment Schedule', `H${r}`) || 0);
+    const close = Number(ev.getVal('Repayment Schedule', `I${r}`) || 0);
+    if (open > 0 || totalPay > 0 || close > 0) {
+      monthly.push({ month: m + 1, open, interest, minPay, extraPay, totalPay, prinRed, close });
+    }
     ev.getVal('Strategy Comparison', `H${17 + m}`);
-    ev.getVal('Strategy Comparison', `CK${17 + m}`);
-    ev.getVal('Strategy Comparison', `FN${17 + m}`);
+    ev.getVal('Strategy Comparison', `DI${17 + m}`);
+    ev.getVal('Strategy Comparison', `HJ${17 + m}`);
   }
+  const individual = Array.from({ length: 12 }, (_, idx) => ({
+    payoffMonth: ev.getVal('Dashboard', `F${13 + idx}`),
+    payoffDate: ev.getVal('Dashboard', `G${13 + idx}`),
+    totalInterest: ev.getVal('Dashboard', `H${13 + idx}`)
+  }));
   return {
     months: ev.getVal('Dashboard', 'B7'),
     interest: ev.getVal('Dashboard', 'B8'),
     repaid: ev.getVal('Dashboard', 'D8'),
     snowInterest: ev.getVal('Strategy Comparison', 'B9'),
     avaInterest: ev.getVal('Strategy Comparison', 'C9'),
-    minStatus: ev.getVal('Strategy Comparison', 'D5')
+    minStatus: ev.getVal('Strategy Comparison', 'D5'),
+    monthly,
+    individual
   };
 }
 
@@ -409,6 +438,201 @@ check(
   '21. Zero-interest debts pay off in 6 months with $0 interest and Paid Off Minimums-Only status',
   zeroWb.months === 6 && zeroWb.interest === 0 && zeroWb.repaid === 1400 && zeroWb.minStatus === 'Paid Off',
   JSON.stringify(zeroWb)
+);
+
+console.log(`\n--- Phase 1–7 Consistency, OOXML & Usability Regression Tests ---`);
+
+function assertMatchesEngine(label, strategy, extra, debts) {
+  const wbRes = evalWorkbookScenario(strategy, extra, debts);
+  const sim = simulateDebtPayoff(debts, {
+    strategy: strategy.toLowerCase(),
+    extraMonthlyPayment: extra,
+    startDate: '2026-01-01',
+    maxMonths: 360
+  });
+  let maxDiff = 0;
+  const lenOk = wbRes.monthly.length === sim.schedule.length;
+  for (let i = 0; i < Math.min(wbRes.monthly.length, sim.schedule.length); i++) {
+    const w = wbRes.monthly[i];
+    const s = sim.schedule[i];
+    const diffs = [
+      Math.abs(w.open - s.openingTotalBalance),
+      Math.abs(w.interest - s.totalInterest),
+      Math.abs(w.minPay - s.totalMinimumPaid),
+      Math.abs(w.extraPay - s.totalExtraPaid),
+      Math.abs(w.totalPay - s.totalPayment),
+      Math.abs(w.prinRed - s.totalPrincipalReduction),
+      Math.abs(w.close - s.closingTotalBalance)
+    ];
+    maxDiff = Math.max(maxDiff, ...diffs);
+  }
+  const ok =
+    lenOk &&
+    maxDiff <= 0.01 &&
+    wbRes.months === sim.totalMonths &&
+    Math.abs(wbRes.interest - sim.totalInterestPayable) <= 0.01;
+  check(
+    label,
+    ok,
+    `wbMonths=${wbRes.months} simMonths=${sim.totalMonths} wbInt=${wbRes.interest} simInt=${sim.totalInterestPayable} maxMonthDiff=${maxDiff.toFixed(4)}`
+  );
+}
+
+// 22. 3 debts with balance crossing
+assertMatchesEngine('22. H-A: 3 debts Snowball with balance crossing matches simulateDebtPayoff()', 'Snowball', 250, [
+  { id: '1', name: 'LowAPR Small', balance: 1500, apr: 4, minimumPayment: 100 },
+  { id: '2', name: 'HighAPR Mid', balance: 1650, apr: 24, minimumPayment: 40 },
+  { id: '3', name: 'Auto', balance: 4200, apr: 8.5, minimumPayment: 120 }
+]);
+
+// 23. 8 debts Snowball
+assertMatchesEngine('23. H-A: 8 debts Snowball matches simulateDebtPayoff()', 'Snowball', 350, [
+  { id: '1', name: 'D1', balance: 950, apr: 18, minimumPayment: 35 },
+  { id: '2', name: 'D2', balance: 1100, apr: 0, minimumPayment: 150 },
+  { id: '3', name: 'D3', balance: 2400, apr: 22.9, minimumPayment: 65 },
+  { id: '4', name: 'D4', balance: 2400, apr: 12.5, minimumPayment: 65 },
+  { id: '5', name: 'D5', balance: 3900, apr: 7.2, minimumPayment: 90 },
+  { id: '6', name: 'D6', balance: 5200, apr: 15.0, minimumPayment: 110 },
+  { id: '7', name: 'D7', balance: 6800, apr: 5.5, minimumPayment: 140 },
+  { id: '8', name: 'D8', balance: 9100, apr: 9.9, minimumPayment: 185 }
+]);
+
+// 24. 10 debts Snowball
+assertMatchesEngine('24. H-A: 10 debts Snowball matches simulateDebtPayoff()', 'Snowball', 400, [
+  { id: '1', name: 'D1', balance: 600, apr: 24, minimumPayment: 30 },
+  { id: '2', name: 'D2', balance: 1200, apr: 19, minimumPayment: 40 },
+  { id: '3', name: 'D3', balance: 1250, apr: 28, minimumPayment: 35 },
+  { id: '4', name: 'D4', balance: 2100, apr: 0, minimumPayment: 100 },
+  { id: '5', name: 'D5', balance: 2800, apr: 14, minimumPayment: 70 },
+  { id: '6', name: 'D6', balance: 3400, apr: 21, minimumPayment: 80 },
+  { id: '7', name: 'D7', balance: 4500, apr: 6, minimumPayment: 110 },
+  { id: '8', name: 'D8', balance: 5900, apr: 11, minimumPayment: 130 },
+  { id: '9', name: 'D9', balance: 7300, apr: 4.5, minimumPayment: 150 },
+  { id: '10', name: 'D10', balance: 8800, apr: 8.2, minimumPayment: 175 }
+]);
+
+// 25. 12 debts Snowball with balance crossings, equal balances & 0% APRs
+assertMatchesEngine('25. H-A: 12 debts Snowball (crossings, equal balances, 0% APRs) matches simulateDebtPayoff()', 'Snowball', 500, [
+  { id: '1', name: 'D1', balance: 500, apr: 0, minimumPayment: 50 },
+  { id: '2', name: 'D2', balance: 500, apr: 0, minimumPayment: 50 },
+  { id: '3', name: 'D3', balance: 1200, apr: 3.5, minimumPayment: 180 },
+  { id: '4', name: 'D4', balance: 1250, apr: 29.99, minimumPayment: 35 },
+  { id: '5', name: 'D5', balance: 2000, apr: 18.5, minimumPayment: 60 },
+  { id: '6', name: 'D6', balance: 2000, apr: 22.0, minimumPayment: 60 },
+  { id: '7', name: 'D7', balance: 3300, apr: 12.0, minimumPayment: 85 },
+  { id: '8', name: 'D8', balance: 4400, apr: 0, minimumPayment: 120 },
+  { id: '9', name: 'D9', balance: 5100, apr: 9.5, minimumPayment: 110 },
+  { id: '10', name: 'D10', balance: 6700, apr: 16.2, minimumPayment: 145 },
+  { id: '11', name: 'D11', balance: 8200, apr: 5.8, minimumPayment: 160 },
+  { id: '12', name: 'D12', balance: 10500, apr: 7.4, minimumPayment: 200 }
+]);
+
+// 26. Phase 2 (M-4): Dashboard preserves payoff month for debt paid off before delayed negative amortization
+const m4Debts = [
+  { id: '1', name: 'D1', balance: 600, apr: 0, minimumPayment: 200 },
+  { id: '2', name: 'D2', balance: 17000, apr: 24, minimumPayment: 150 }
+];
+const m4Wb = evalWorkbookScenario('Snowball', 0, m4Debts);
+check(
+  '26. M-4: Dashboard preserves payoff month (3) & interest ($0) for paid debt during delayed negative amortization',
+  m4Wb.months === 'N/A' &&
+    m4Wb.individual[0].payoffMonth === 3 &&
+    m4Wb.individual[0].totalInterest === 0 &&
+    m4Wb.individual[1].payoffMonth === 'N/A' &&
+    m4Wb.individual[1].totalInterest === 'N/A',
+  JSON.stringify({ months: m4Wb.months, d1: m4Wb.individual[0], d2: m4Wb.individual[1] })
+);
+
+// 27. Phase 3 (M-2) & Phase 4 (M-3): Inspect actual OOXML workbook.xml calcPr & styles.xml blue inputs
+import zlib from 'node:zlib';
+function readZipEntry(zipBuf, targetName) {
+  const eocd = zipBuf.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
+  const cdOff = zipBuf.readUInt32LE(eocd + 16);
+  const count = zipBuf.readUInt16LE(eocd + 10);
+  let pos = cdOff;
+  for (let i = 0; i < count; i++) {
+    const method = zipBuf.readUInt16LE(pos + 10);
+    const compSize = zipBuf.readUInt32LE(pos + 20);
+    const nameLen = zipBuf.readUInt16LE(pos + 28);
+    const extraLen = zipBuf.readUInt16LE(pos + 30);
+    const commentLen = zipBuf.readUInt16LE(pos + 32);
+    const localOff = zipBuf.readUInt32LE(pos + 42);
+    const name = zipBuf.subarray(pos + 46, pos + 46 + nameLen).toString('utf8');
+    pos += 46 + nameLen + extraLen + commentLen;
+    if (name === targetName) {
+      const lnl = zipBuf.readUInt16LE(localOff + 26);
+      const lel = zipBuf.readUInt16LE(localOff + 28);
+      const raw = zipBuf.subarray(localOff + 30 + lnl + lel, localOff + 30 + lnl + lel + compSize);
+      return (method === 8 ? zlib.inflateRawSync(raw) : raw).toString('utf8');
+    }
+  }
+  return '';
+}
+
+const wbXml = readZipEntry(staticWbBuf, 'xl/workbook.xml');
+check(
+  '27. M-2: xl/workbook.xml has calcMode="auto", fullCalcOnLoad="1", and forceFullCalc="1"',
+  wbXml.includes('calcMode="auto"') && wbXml.includes('fullCalcOnLoad="1"') && wbXml.includes('forceFullCalc="1"'),
+  wbXml.slice(wbXml.indexOf('<calcPr'))
+);
+
+const stylesXml = readZipEntry(staticWbBuf, 'xl/styles.xml');
+const sheet2Xml = readZipEntry(staticWbBuf, 'xl/worksheets/sheet2.xml');
+const b8StyleMatch = sheet2Xml.match(/<c r="B8"[^>]*\bs="(\d+)"/);
+const b8StyleIdx = b8StyleMatch ? Number(b8StyleMatch[1]) : -1;
+const cellXfsList = [...stylesXml.matchAll(/<xf\b([^>]*)\/>/g)]
+  .filter((m) => stylesXml.indexOf(m[0]) > stylesXml.indexOf('<cellXfs'))
+  .map((m) => m[1]);
+const b8Xf = cellXfsList[b8StyleIdx] || '';
+check(
+  '28. M-3: Blue input styling (FFDBEAFE fill & FF1D4ED8 font) is present in styles.xml & applied to Debt Inputs!B8',
+  stylesXml.includes('FFDBEAFE') && stylesXml.includes('FF1D4ED8') && b8StyleIdx > 5 && b8Xf.includes('applyFill="1"'),
+  `b8StyleIdx=${b8StyleIdx} b8Xf=${b8Xf}`
+);
+
+// 29. Phase 5 (L-3): All 60 V:CC columns + helper columns on Repayment Schedule are hidden
+const schedCols = staticWb.Sheets['Repayment Schedule']?.['!cols'] || [];
+const allHelpersHidden =
+  schedCols.slice(0, 9).every((c) => !c?.hidden) &&
+  schedCols.slice(9, 105).every((c) => c?.hidden === true);
+check(
+  '29. L-3: Repayment Schedule keeps A:I visible and hides all helper columns J:DA (including V:CC)',
+  schedCols.length === 105 && allHelpersHidden,
+  `totalCols=${schedCols.length}`
+);
+
+// 30. Phase 6: Instructions wording ("Select"), multi-period neg-amort copy, and date-only Start Date (no 05:30)
+const staticIn = staticWb.Sheets['Debt Inputs'];
+const staticInst = staticWb.Sheets['Instructions'];
+check(
+  '30. Phase 6: Date-only Start Date serial (no time fraction) and updated Select / multi-period negative amortization copy',
+  Number.isInteger(staticIn['B3']?.v) &&
+    staticIn['B3']?.z === 'yyyy-mm-dd' &&
+    String(staticIn['C4']?.v).includes('Select') &&
+    String(staticInst['A6']?.v).includes('select') &&
+    String(staticInst['A13']?.v).includes('360-month schedule'),
+  `B3=${staticIn['B3']?.v} (${staticIn['B3']?.z})`
+);
+
+// 31. Objective 2 & 3: Client-side enhanced fallback produces identical OOXML XML across all ZIP entries
+const rawClientArr = XLSX.write(wb, { type: 'array', bookType: 'xlsx', compression: true, cellStyles: true });
+const clientEnhanced = Buffer.from(await enhanceDebtSnowballXlsxBytes(new Uint8Array(rawClientArr)));
+const ooxmlEntriesToCompare = [
+  'xl/workbook.xml',
+  'xl/styles.xml',
+  'xl/worksheets/sheet1.xml',
+  'xl/worksheets/sheet2.xml',
+  'xl/worksheets/sheet3.xml',
+  'xl/worksheets/sheet4.xml',
+  'xl/worksheets/sheet5.xml'
+];
+const clientMismatches = ooxmlEntriesToCompare.filter(
+  (name) => readZipEntry(staticWbBuf, name) !== readZipEntry(clientEnhanced, name)
+);
+check(
+  '31. Client-side enhanced fallback matches static workbook across workbook.xml, styles.xml, and sheet1..5.xml',
+  clientMismatches.length === 0,
+  `mismatches=${clientMismatches.join(',') || 'none'} clientBytes=${clientEnhanced.length}`
 );
 
 console.log(`\n========================================`);
