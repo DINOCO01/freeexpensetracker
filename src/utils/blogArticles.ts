@@ -9,6 +9,8 @@ export interface BlogArticle {
   relatedToolHref: string;
   relatedToolLabel: string;
   limitations: string;
+  datePublished: string;
+  dateModified: string;
   contentHtml: string;
 }
 
@@ -24,6 +26,8 @@ export const GUIDES_LIST: BlogArticle[] = [
     relatedToolHref: '/templates/paycheck-budget/',
     relatedToolLabel: 'Open Paycheck Budget Template',
     limitations: 'Assumes predictable net pay dates; variable or commission earners should fund transfers from a 1-month cash buffer rather than directly on payday.',
+    datePublished: '2026-11-20',
+    dateModified: '2026-12-07',
     contentHtml: `
       <p>Relying on manual willpower every day to decide whether you can afford a purchase is exhausting and error-prone. A more durable approach is to <strong>route your cash flow automatically</strong> within 24 to 48 hours of receiving your paycheck.</p>
 
@@ -62,6 +66,8 @@ export const GUIDES_LIST: BlogArticle[] = [
     relatedToolHref: '/templates/subscription-audit/',
     relatedToolLabel: 'Open Subscription Audit Sheet',
     limitations: 'Annualized savings estimates assume canceled subscriptions are redirected into savings or debt payoff rather than absorbed by other discretionary spending.',
+    datePublished: '2026-11-20',
+    dateModified: '2026-12-07',
     contentHtml: `
       <p>Even households with solid incomes can feel squeezed between paychecks when recurring charges accumulate unnoticed. Small monthly subscriptions look harmless individually, yet compound dramatically over a year.</p>
 
@@ -92,6 +98,8 @@ export const GUIDES_LIST: BlogArticle[] = [
     relatedToolHref: '/templates/debt-avalanche/',
     relatedToolLabel: 'Open Debt Avalanche Spreadsheet',
     limitations: 'Examples assume fixed APRs, no new charges, and timely minimum payments across all accounts. Variable-rate cards may shift rankings if promotional rates expire.',
+    datePublished: '2026-11-20',
+    dateModified: '2026-12-07',
     contentHtml: `
       <p>Paying off multiple balances without a prioritized plan spreads extra cash too thinly. Both <strong>Debt Avalanche</strong> and <strong>Debt Snowball</strong> concentrate your extra budget onto one target debt at a time and roll freed minimums forward.</p>
 
@@ -122,6 +130,8 @@ export const GUIDES_LIST: BlogArticle[] = [
     relatedToolHref: '/templates/emergency-fund-planner/',
     relatedToolLabel: 'Open Emergency Fund Planner',
     limitations: 'Recommended 3–6 month ranges (and 6–9 months for single-income or freelance households) are general personal finance guidelines, not personalized insurance or investment advice.',
+    datePublished: '2026-11-20',
+    dateModified: '2026-12-07',
     contentHtml: `
       <p>An emergency fund is not designed to beat the stock market—it is liquid insurance that stops an unexpected car repair, medical bill, or job gap from forcing you into high-interest credit card debt.</p>
 
@@ -156,6 +166,8 @@ export const GUIDES_LIST: BlogArticle[] = [
     relatedToolHref: '/templates/401k-retirement-planner/',
     relatedToolLabel: 'Open 401(k) Retirement Planner',
     limitations: 'Worked examples use constant hypothetical annual return rates for illustration. Actual market returns fluctuate annually and are not guaranteed.',
+    datePublished: '2026-11-20',
+    dateModified: '2026-12-07',
     contentHtml: `
       <p>Compounding occurs when investment returns begin generating returns of their own. Over short horizons of 1–3 years, contributions do most of the work; over 15–30 years, compounding dominates.</p>
 
@@ -185,6 +197,8 @@ export const GUIDES_LIST: BlogArticle[] = [
     relatedToolHref: '/templates/net-worth-tracker/',
     relatedToolLabel: 'Open Net Worth Tracker',
     limitations: 'Inflation and tax rates vary by country and household spending mix. Consult a licensed tax or financial professional for jurisdiction-specific planning.',
+    datePublished: '2026-11-20',
+    dateModified: '2026-12-07',
     contentHtml: `
       <p>Earning and saving money is only half of long-term planning; preserving what those dollars can actually buy 10 to 25 years from now requires paying attention to <strong>real (inflation-adjusted) returns</strong>.</p>
 

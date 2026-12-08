@@ -32,8 +32,8 @@ const articleSchema = {
     name: 'Prince Upadhyay',
     url: 'https://freexpensetracker.com/about/'
   },
-  datePublished: '2026-11-20',
-  dateModified: '2026-12-07'
+  datePublished: guide.datePublished,
+  dateModified: guide.dateModified
 };
 ---
 
@@ -41,6 +41,8 @@ const articleSchema = {
   title={`${guide.title} | Free Expense Tracker`}
   description={guide.metaDescription}
   canonicalUrl={canonicalUrl}
+  datePublished={guide.datePublished}
+  dateModified={guide.dateModified}
   extraSchema={[articleSchema]}
   breadcrumbs={[
     { name: 'Home', url: '/' },
@@ -71,7 +73,7 @@ const articleSchema = {
           {guide.title}
         </h1>
         <p class="text-xs text-slate-500 font-medium">
-          Written by <a href="/about/" class="text-emerald-700 dark:text-emerald-400 font-semibold hover:underline">Prince Upadhyay</a> · Updated <time datetime="2026-12-07">December 7, 2026</time>
+          Written by <a href="/about/" class="text-emerald-700 dark:text-emerald-400 font-semibold hover:underline">Prince Upadhyay</a> · Updated <time datetime={guide.dateModified}>December 7, 2026</time>
         </p>
       </header>
 
