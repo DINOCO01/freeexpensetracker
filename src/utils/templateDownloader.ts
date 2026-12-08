@@ -309,9 +309,26 @@ export async function generateExcelTemplate(templateId: string): Promise<void> {
   }
 
   if (templateId === 'excel-debt-snowball') {
+    try {
+      const resp = await fetch('/templates/02_US_Debt_Snowball.xlsx');
+      if (resp.ok) {
+        const blob = await resp.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = '02_US_Debt_Snowball.xlsx';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        return;
+      }
+    } catch {
+      // Fallback to client-side generation if offline
+    }
     const { buildDebtSnowballWorkbook } = await import('./debtExcelWorkbook');
     const debtWb = buildDebtSnowballWorkbook(XLSX);
-    XLSX.writeFile(debtWb, 'debt-snowball-calculator-freexpensetracker.xlsx');
+    XLSX.writeFile(debtWb, '02_US_Debt_Snowball.xlsx', { compression: true, cellStyles: true });
     return;
   }
 

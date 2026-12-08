@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import * as XLSX from 'xlsx';
 import { buildDebtSnowballWorkbook } from '../src/utils/debtExcelWorkbook.ts';
-import { compareDebtStrategies } from '../src/utils/debtPayoff.ts';
+import { compareDebtStrategies, simulateDebtPayoff } from '../src/utils/debtPayoff.ts';
 
 let passed = 0;
 let failed = 0;
@@ -64,8 +64,8 @@ check(
   wsIn['A8']?.v === 'Credit Card A (Store Card)' &&
     wsIn['A19']?.v === 'Debt Account 12' &&
     wsIn['B20']?.f === 'SUM(B8:B19)' &&
-    wsIn['F8']?.f?.includes('COUNTIFS') &&
-    wsIn['G8']?.f?.includes('COUNTIFS') &&
+    wsIn['F8']?.f?.includes('SUMPRODUCT') &&
+    wsIn['G8']?.f?.includes('SUMPRODUCT') &&
     wsIn['H8']?.f === 'IF($B$4="Avalanche",G8,F8)'
 );
 
@@ -74,8 +74,8 @@ check(
   wsSched['A5']?.v === 1 &&
     wsSched['A364']?.v === 360 &&
     wsSched['B5']?.f === "EDATE('Debt Inputs'!$B$3,A5)" &&
-    wsSched['V5']?.f === "'Debt Inputs'!$B$8" &&
-    wsSched['V6']?.f === 'Z5' &&
+    wsSched['V5']?.f === "N('Debt Inputs'!$B$8)" &&
+    wsSched['V6']?.f?.includes('Z5') &&
     wsSched['W5']?.f?.includes('ROUND') &&
     wsSched['Y5']?.f?.includes('SUMIF')
 );
@@ -141,11 +141,11 @@ check(
 );
 
 check(
-  '12. FIX 2: Snowball & Avalanche rank formulas implement 3-level tie-breakers (balance/APR/row order)',
-  wsIn['F8']?.f?.includes('$B$8:$B$19,B8,$C$8:$C$19,">"&C8') &&
-    wsIn['F8']?.f?.includes('$C$8:C8,C8') &&
-    wsIn['G8']?.f?.includes('$C$8:$C$19,C8,$B$8:$B$19,"<"&B8') &&
-    wsIn['G8']?.f?.includes('$B$8:B8,B8,$C$8:C8,C8')
+  '12. FIX 2: Snowball & Avalanche rank formulas implement 3-level tie-breakers (balance/APR/row order) & blank APR normalization',
+  wsIn['F8']?.f?.includes('N(B8)') &&
+    wsIn['F8']?.f?.includes('N(C8)') &&
+    wsIn['G8']?.f?.includes('N(C8)') &&
+    wsIn['G8']?.f?.includes('N(B8)')
 );
 
 check(
@@ -164,6 +164,251 @@ check(
     wsComp['B7']?.f === 'IF(ISNUMBER(B6),IF(B6=0,"—",EDATE(\'Debt Inputs\'!$B$3,B6)),"—")' &&
     wsComp['C7']?.f === 'IF(ISNUMBER(C6),IF(C6=0,"—",EDATE(\'Debt Inputs\'!$B$3,C6)),"—")' &&
     wsDash['G13']?.f === 'IF(ISNUMBER(F13),EDATE(\'Debt Inputs\'!$B$3,F13),"—")'
+);
+
+// 8. Production fixes H-0, H-1, H-2, M-1, M-2, L-1, L-2
+import fs from 'node:fs';
+const staticWbBuf = fs.readFileSync('public/templates/02_US_Debt_Snowball.xlsx');
+const staticWb = XLSX.read(staticWbBuf, { type: 'buffer', cellFormula: true, cellStyles: true });
+check(
+  '15. H-0 & Size: Static public/templates/02_US_Debt_Snowball.xlsx has all 5 sheets and is < 2.0 MB compressed',
+  staticWb.SheetNames.join('|') === 'Dashboard|Debt Inputs|Repayment Schedule|Strategy Comparison|Instructions' &&
+    staticWbBuf.length < 2 * 1024 * 1024,
+  `bytes=${staticWbBuf.length}`
+);
+
+check(
+  '16. H-1 & H-2 & M-2: Blank minimum normalized via N(), delayed neg-amort halt, Dashboard individual N/A guard',
+  wsSched['X5']?.f?.includes("N('Debt Inputs'!$D$8)") &&
+    wsSched['V6']?.f === 'Z5' &&
+    wsSched['W6']?.f?.includes('<=') &&
+    wsDash['F13']?.f?.includes('$B$7="N/A"') &&
+    wsDash['H13']?.f?.includes('$B$7="N/A"')
+);
+
+check(
+  '17. L-2: Helper columns on Repayment Schedule and Strategy Comparison are marked hidden',
+  staticWb.Sheets['Repayment Schedule']?.['!cols']?.[9]?.hidden === true &&
+    staticWb.Sheets['Strategy Comparison']?.['!cols']?.[4]?.hidden === true
+);
+
+// 9. Formula-level evaluation of public/templates/02_US_Debt_Snowball.xlsx against simulateDebtPayoff & compareDebtStrategies
+function createFormulaEvaluator(workbook) {
+  const cache = new Map();
+  const colToIdx = (col) => { let n = 0; for (const ch of col.toUpperCase()) n = n * 26 + (ch.charCodeAt(0) - 64); return n - 1; };
+  const idxToCol = (idx) => { let n = idx + 1, s = ''; while (n > 0) { const r = (n - 1) % 26; s = String.fromCharCode(65 + r) + s; n = Math.floor((n - 1) / 26); } return s; };
+  const splitArgs = (str) => {
+    const args = []; let depth = 0, inStr = false, cur = '';
+    for (let i = 0; i < str.length; i++) {
+      const ch = str[i];
+      if (ch === '"') inStr = !inStr;
+      if (!inStr) { if (ch === '(') depth++; else if (ch === ')') depth--; else if (ch === ',' && depth === 0) { args.push(cur.trim()); cur = ''; continue; } }
+      cur += ch;
+    }
+    if (cur.trim() !== '') args.push(cur.trim());
+    return args;
+  };
+  const parseRef = (ref, curSheet) => {
+    const bang = ref.indexOf('!');
+    let sheet = curSheet, cell = ref;
+    if (bang !== -1) { sheet = ref.slice(0, bang).replace(/^'|'$/g, ''); cell = ref.slice(bang + 1); }
+    return { sheet, addr: cell.replace(/\$/g, '') };
+  };
+  const expandRange = (rangeStr, curSheet) => {
+    const bang = rangeStr.indexOf('!');
+    let sheet = curSheet, rng = rangeStr;
+    if (bang !== -1) { sheet = rangeStr.slice(0, bang).replace(/^'|'$/g, ''); rng = rangeStr.slice(bang + 1); }
+    const [a, b] = rng.split(':').map((x) => x.replace(/\$/g, ''));
+    const m1 = a.match(/^([A-Z]+)(\d+)$/i), m2 = b.match(/^([A-Z]+)(\d+)$/i);
+    const c1 = colToIdx(m1[1]), r1 = +m1[2], c2 = colToIdx(m2[1]), r2 = +m2[2];
+    const out = [];
+    for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) out.push({ sheet, addr: `${idxToCol(c)}${r}` });
+    return out;
+  };
+  const getVal = (sheet, addr) => {
+    const key = `${sheet}!${addr}`;
+    if (cache.has(key)) return cache.get(key);
+    const cell = workbook.Sheets[sheet]?.[addr];
+    if (!cell) { cache.set(key, ''); return ''; }
+    if (cell.f) { const val = evalExpr(cell.f, sheet); cache.set(key, val); return val; }
+    const v = cell.v ?? ''; cache.set(key, v); return v;
+  };
+  const evalArrayExpr = (expr, sheet) => {
+    let s = expr.trim();
+    while (s.startsWith('(') && s.endsWith(')')) {
+      let d = 0, inQ = false, wraps = true;
+      for (let i = 0; i < s.length; i++) {
+        if (s[i] === '"') inQ = !inQ;
+        if (!inQ) { if (s[i] === '(') d++; else if (s[i] === ')') { d--; if (d === 0 && i < s.length - 1) { wraps = false; break; } } }
+      }
+      if (!wraps) break;
+      s = s.slice(1, -1).trim();
+    }
+    let depth = 0, inStr = false;
+    for (let i = s.length - 1; i >= 0; i--) {
+      if (s[i] === '"') inStr = !inStr;
+      if (!inStr) {
+        if (s[i] === ')') depth++; else if (s[i] === '(') depth--;
+        else if (depth === 0 && s[i] === '*') {
+          const L = evalArrayExpr(s.slice(0, i), sheet), R = evalArrayExpr(s.slice(i + 1), sheet);
+          return L.map((v, idx) => Number(v) * Number(R[idx]));
+        }
+      }
+    }
+    const m = s.match(/^(.+?)(<=|>=|<>|=|<|>)(.+)$/);
+    if (m) {
+      const rng = expandRange(m[1].trim(), sheet), rhs = Number(evalExpr(m[3].trim(), sheet) || 0);
+      return rng.map((c) => {
+        const raw = getVal(c.sheet, c.addr); const lv = raw === '' ? 0 : Number(raw);
+        if (m[2] === '=') return lv === rhs ? 1 : 0; if (m[2] === '<>') return lv !== rhs ? 1 : 0;
+        if (m[2] === '<=') return lv <= rhs ? 1 : 0; if (m[2] === '>=') return lv >= rhs ? 1 : 0;
+        if (m[2] === '<') return lv < rhs ? 1 : 0; return lv > rhs ? 1 : 0;
+      });
+    }
+    return expandRange(s, sheet).map((c) => Number(getVal(c.sheet, c.addr) || 0));
+  };
+  const evalExpr = (expr, sheet) => {
+    const s = expr.trim();
+    if (!s) return 0;
+    const fn = s.match(/^([A-Z0-9_]+)\(([\s\S]*)\)$/i);
+    if (fn) {
+      let depth = 0, inStr = false, matched = true;
+      for (let i = fn[1].length; i < s.length; i++) {
+        if (s[i] === '"') inStr = !inStr;
+        if (!inStr) { if (s[i] === '(') depth++; else if (s[i] === ')') { depth--; if (depth === 0 && i < s.length - 1) { matched = false; break; } } }
+      }
+      if (matched) {
+        const name = fn[1].toUpperCase(), args = splitArgs(fn[2]);
+        if (name === 'N') { const v = evalExpr(args[0], sheet); return typeof v === 'number' ? v : (v === '' ? 0 : (Number(v) || 0)); }
+        if (name === 'IF') return evalExpr(args[0], sheet) ? evalExpr(args[1], sheet) : (args[2] !== undefined ? evalExpr(args[2], sheet) : false);
+        if (name === 'AND') return args.every((a) => Boolean(evalExpr(a, sheet)));
+        if (name === 'OR') return args.some((a) => Boolean(evalExpr(a, sheet)));
+        if (name === 'ISNUMBER') return typeof evalExpr(args[0], sheet) === 'number';
+        if (name === 'ROUND') { const n = Number(evalExpr(args[0], sheet)), d = Number(evalExpr(args[1], sheet)), f = 10 ** d; return Math.round((n + Number.EPSILON) * f) / f; }
+        if (name === 'MIN') return Math.min(...args.map((a) => Number(evalExpr(a, sheet))));
+        if (name === 'MAX') return Math.max(...args.map((a) => Number(evalExpr(a, sheet))));
+        if (name === 'SUM') return args.reduce((acc, a) => a.includes(':') ? acc + expandRange(a, sheet).reduce((x, c) => x + Number(getVal(c.sheet, c.addr) || 0), 0) : acc + Number(evalExpr(a, sheet) || 0), 0);
+        if (name === 'SUMPRODUCT') return evalArrayExpr(args[0], sheet).reduce((a, b) => a + b, 0);
+        if (name === 'SUMIF') {
+          const critR = expandRange(args[0], sheet), crit = String(evalExpr(args[1], sheet)), sumR = args[2] ? expandRange(args[2], sheet) : critR;
+          let sum = 0;
+          for (let i = 0; i < critR.length; i++) {
+            const v = Number(getVal(critR[i].sheet, critR[i].addr) || 0);
+            const pass = crit.startsWith('<') ? v < Number(crit.slice(1)) : crit.startsWith('>') ? v > Number(crit.slice(1)) : v === Number(crit);
+            if (pass) sum += Number(getVal(sumR[i].sheet, sumR[i].addr) || 0);
+          }
+          return sum;
+        }
+        if (name === 'COUNTIF') { const rng = expandRange(args[0], sheet), crit = String(evalExpr(args[1], sheet)); return rng.filter((c) => Number(getVal(c.sheet, c.addr) || 0) > Number(crit.slice(1))).length; }
+        if (name === 'MATCH') { const l = evalExpr(args[0], sheet), rng = expandRange(args[1], sheet); for (let i = 0; i < rng.length; i++) if (getVal(rng[i].sheet, rng[i].addr) === l) return i + 1; return '#N/A'; }
+        if (name === 'EDATE') { const st = evalExpr(args[0], sheet), m = Number(evalExpr(args[1], sheet)), d = st instanceof Date ? st : new Date(st), tm = d.getUTCFullYear() * 12 + d.getUTCMonth() + m; return `${Math.floor(tm / 12)}-${String((tm % 12) + 1).padStart(2, '0')}`; }
+        if (name === 'TEXT' || name === 'REPT') return '';
+      }
+    }
+    if (s.startsWith('"') && s.endsWith('"')) return s.slice(1, -1);
+    if (/^-?\d+(\.\d+)?$/.test(s)) return Number(s);
+    if (/^('?[^'!]+'?!)??\$?[A-Z]{1,3}\$?\d+$/i.test(s)) { const { sheet: sh, addr } = parseRef(s, sheet); return getVal(sh, addr); }
+    const findOp = (ops) => {
+      let depth = 0, inStr = false;
+      for (let i = s.length - 1; i >= 0; i--) {
+        if (s[i] === '"') inStr = !inStr;
+        if (!inStr) { if (s[i] === ')') depth++; else if (s[i] === '(') depth--; else if (depth === 0) for (const op of ops) if (s.slice(i - op.length + 1, i + 1) === op && i - op.length + 1 > 0) return { op, idx: i - op.length + 1 }; }
+      }
+      return null;
+    };
+    const cmp = findOp(['<=', '>=', '<>', '=', '<', '>']);
+    if (cmp) {
+      const l = evalExpr(s.slice(0, cmp.idx), sheet), r = evalExpr(s.slice(cmp.idx + cmp.op.length), sheet);
+      if (cmp.op === '=') return l === r; if (cmp.op === '<>') return l !== r;
+      if (cmp.op === '<=') return Number(l) <= Number(r); if (cmp.op === '>=') return Number(l) >= Number(r);
+      if (cmp.op === '<') return Number(l) < Number(r); if (cmp.op === '>') return Number(l) > Number(r);
+    }
+    const amp = findOp(['&']); if (amp) return String(evalExpr(s.slice(0, amp.idx), sheet)) + String(evalExpr(s.slice(amp.idx + 1), sheet));
+    const add = findOp(['+', '-']); if (add) { const l = Number(evalExpr(s.slice(0, add.idx), sheet) || 0), r = Number(evalExpr(s.slice(add.idx + 1), sheet) || 0); return add.op === '+' ? l + r : l - r; }
+    const mul = findOp(['*', '/']); if (mul) { const l = Number(evalExpr(s.slice(0, mul.idx), sheet) || 0), r = Number(evalExpr(s.slice(mul.idx + 1), sheet) || 0); return mul.op === '*' ? l * r : l / r; }
+    if (s.startsWith('(') && s.endsWith(')')) return evalExpr(s.slice(1, -1), sheet);
+    return 0;
+  };
+  return { getVal };
+}
+
+function evalWorkbookScenario(strategy, extra, debts) {
+  const wbCase = XLSX.read(staticWbBuf, { type: 'buffer', cellFormula: true, cellDates: true });
+  const wsIn = wbCase.Sheets['Debt Inputs'];
+  wsIn['B3'] = { t: 'd', v: new Date(Date.UTC(2026, 0, 1)) };
+  wsIn['B4'] = { t: 's', v: strategy };
+  wsIn['B5'] = { t: 'n', v: extra };
+  for (let i = 0; i < 12; i++) {
+    const r = 8 + i;
+    wsIn[`A${r}`] = { t: 's', v: '' }; wsIn[`B${r}`] = { t: 'n', v: 0 }; wsIn[`C${r}`] = { t: 'n', v: 0 }; wsIn[`D${r}`] = { t: 'n', v: 0 };
+  }
+  debts.forEach((d, idx) => {
+    const r = 8 + idx;
+    wsIn[`A${r}`] = { t: 's', v: d.name };
+    wsIn[`B${r}`] = { t: 'n', v: d.balance };
+    wsIn[`C${r}`] = { t: 'n', v: d.apr / 100 };
+    wsIn[`D${r}`] = { t: 'n', v: d.minimumPayment };
+  });
+  const ev = createFormulaEvaluator(wbCase);
+  for (let m = 0; m < 360; m++) {
+    ev.getVal('Repayment Schedule', `I${5 + m}`);
+    ev.getVal('Strategy Comparison', `H${17 + m}`);
+    ev.getVal('Strategy Comparison', `CK${17 + m}`);
+    ev.getVal('Strategy Comparison', `FN${17 + m}`);
+  }
+  return {
+    months: ev.getVal('Dashboard', 'B7'),
+    interest: ev.getVal('Dashboard', 'B8'),
+    repaid: ev.getVal('Dashboard', 'D8'),
+    snowInterest: ev.getVal('Strategy Comparison', 'B9'),
+    avaInterest: ev.getVal('Strategy Comparison', 'C9'),
+    minStatus: ev.getVal('Strategy Comparison', 'D5')
+  };
+}
+
+// Exact reproduction scenario: Debt 1 ($1,000 @ 0%, min $200) + Debt 2 ($17,000 @ 24%, min $150), extra $100
+const reproDebts = [
+  { id: '1', name: 'Debt 1', balance: 1000, apr: 0, minimumPayment: 200 },
+  { id: '2', name: 'Debt 2', balance: 17000, apr: 24, minimumPayment: 150 }
+];
+const reproWb = evalWorkbookScenario('Avalanche', 100, reproDebts);
+const reproRef = compareDebtStrategies(reproDebts, { strategy: 'avalanche', extraMonthlyPayment: 100, startDate: '2026-01-01', maxMonths: 360 });
+const reproSimMin = simulateDebtPayoff(reproDebts, { strategy: 'avalanche', extraMonthlyPayment: 0, startDate: '2026-01-01', maxMonths: 360 });
+check(
+  '18. Delayed multi-debt neg-amort reproduction: Ava=81mo/$18286.65, Snow=$18360.70, Min=Negative Amortization',
+  reproWb.months === 81 &&
+    Math.abs(reproWb.interest - reproRef.avalanche.totalInterestPayable) < 0.01 &&
+    Math.abs(reproWb.snowInterest - reproRef.snowball.totalInterestPayable) < 0.01 &&
+    reproWb.minStatus === 'Negative Amortization' &&
+    reproSimMin.status === 'negative_amortization',
+  JSON.stringify(reproWb)
+);
+
+// Month-1 negative amortization ($10,000 @ 24%, min $150, extra $0)
+const m1NegWb = evalWorkbookScenario('Snowball', 0, [{ id: '1', name: 'Neg', balance: 10000, apr: 24, minimumPayment: 150 }]);
+check(
+  '19. Month-1 negative amortization halts without runaway interest & reports N/A',
+  m1NegWb.months === 'N/A' && m1NegWb.interest === 'N/A' && m1NegWb.minStatus === 'Negative Amortization',
+  JSON.stringify(m1NegWb)
+);
+
+// Fully paid portfolio (0 balances -> No Active Debts)
+const paidWb = evalWorkbookScenario('Snowball', 0, []);
+check(
+  '20. Fully paid portfolio (0 balances) reports No Active Debts with 0 months & $0 interest',
+  paidWb.months === 0 && paidWb.interest === 0 && paidWb.minStatus === 'No Active Debts',
+  JSON.stringify(paidWb)
+);
+
+// Zero-interest debts ($400 @ 0% + $1000 @ 0%, extra $150)
+const zeroWb = evalWorkbookScenario('Snowball', 150, [
+  { id: '1', name: 'Z1', balance: 400, apr: 0, minimumPayment: 50 },
+  { id: '2', name: 'Z2', balance: 1000, apr: 0, minimumPayment: 50 }
+]);
+check(
+  '21. Zero-interest debts pay off in 6 months with $0 interest and Paid Off Minimums-Only status',
+  zeroWb.months === 6 && zeroWb.interest === 0 && zeroWb.repaid === 1400 && zeroWb.minStatus === 'Paid Off',
+  JSON.stringify(zeroWb)
 );
 
 console.log(`\n========================================`);

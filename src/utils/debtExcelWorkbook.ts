@@ -52,12 +52,18 @@ function setFormula(
   setCell(ws, r, c, cell, XLSX);
 }
 
-function finalizeSheet(ws: any, maxRow: number, maxCol: number, colWidths: number[], XLSX: any): void {
+function finalizeSheet(
+  ws: any,
+  maxRow: number,
+  maxCol: number,
+  colConfigs: Array<number | { wch: number; hidden?: boolean }>,
+  XLSX: any
+): void {
   ws['!ref'] = XLSX.utils.encode_range({
     s: { r: 0, c: 0 },
     e: { r: maxRow, c: maxCol }
   });
-  ws['!cols'] = colWidths.map((wch) => ({ wch }));
+  ws['!cols'] = colConfigs.map((cfg) => (typeof cfg === 'number' ? { wch: cfg } : cfg));
 }
 
 function buildDebtInputsSheet(XLSX: any): any {
@@ -110,25 +116,25 @@ function buildDebtInputsSheet(XLSX: any): any {
     setNum(ws, r, 2, sample ? sample[2] : 0, XLSX, PERCENT_FMT);
     setNum(ws, r, 3, sample ? sample[3] : 0, XLSX, CURRENCY_FMT);
 
-    // Month 1 Interest
-    setFormula(ws, r, 4, `IF(B${exRow}>0,ROUND(B${exRow}*C${exRow}/12,2),0)`, XLSX, CURRENCY_FMT);
+    // Month 1 Interest (H-1/M-1 safe: normalize blank balance/APR via N())
+    setFormula(ws, r, 4, `IF(N(B${exRow})>0,ROUND(N(B${exRow})*N(C${exRow})/12,2),0)`, XLSX, CURRENCY_FMT);
 
-    // Snowball Rank (lowest positive balance = 1; tie-breaker: highest APR, then row order)
+    // Snowball Rank (lowest positive balance = 1; tie-breaker: highest APR, then row order; blank APR = 0% -> Rank 1)
     setFormula(
       ws,
       r,
       5,
-      `IF(B${exRow}<=0,99,1+COUNTIFS($B$8:$B$19,">0",$B$8:$B$19,"<"&B${exRow})+COUNTIFS($B$8:$B$19,B${exRow},$C$8:$C$19,">"&C${exRow})+COUNTIFS($B$8:B${exRow},B${exRow},$C$8:C${exRow},C${exRow})-1)`,
+      `IF(N(B${exRow})<=0,99,1+SUMPRODUCT(($B$8:$B$19>0)*($B$8:$B$19<N(B${exRow})))+SUMPRODUCT(($B$8:$B$19=N(B${exRow}))*($C$8:$C$19>N(C${exRow})))+SUMPRODUCT(($B$8:B${exRow}=N(B${exRow}))*($C$8:C${exRow}=N(C${exRow})))-1)`,
       XLSX,
       INT_FMT
     );
 
-    // Avalanche Rank (highest APR = 1; tie-breaker: lowest balance, then row order)
+    // Avalanche Rank (highest APR = 1; tie-breaker: lowest balance, then row order; blank APR = 0% -> Rank 1)
     setFormula(
       ws,
       r,
       6,
-      `IF(B${exRow}<=0,99,1+COUNTIFS($B$8:$B$19,">0",$C$8:$C$19,">"&C${exRow})+COUNTIFS($B$8:$B$19,">0",$C$8:$C$19,C${exRow},$B$8:$B$19,"<"&B${exRow})+COUNTIFS($B$8:B${exRow},B${exRow},$C$8:C${exRow},C${exRow})-1)`,
+      `IF(N(B${exRow})<=0,99,1+SUMPRODUCT(($B$8:$B$19>0)*($C$8:$C$19>N(C${exRow})))+SUMPRODUCT(($B$8:$B$19>0)*($C$8:$C$19=N(C${exRow}))*($B$8:$B$19<N(B${exRow})))+SUMPRODUCT(($B$8:B${exRow}=N(B${exRow}))*($C$8:C${exRow}=N(C${exRow})))-1)`,
       XLSX,
       INT_FMT
     );
@@ -290,29 +296,36 @@ function writeAmortizationBlock(
       const cDClose = perDebtCloseCols[k];
       const cRem = remCols[k];
 
-      // Opening balance
+      const haltedExpr =
+        m > 0
+          ? `OR(AND(${cInt}${prevExRow}>0,${cTotal}${prevExRow}<=${cInt}${prevExRow}),AND(${cOpen}${prevExRow}>0,${cInt}${prevExRow}=0,${cTotal}${prevExRow}=0))`
+          : '';
+
+      // Opening balance (always preserves prior closing balance so halted debts never falsely read 0)
       if (m === 0) {
-        setFormula(ws, r, dc, `'Debt Inputs'!$B$${debtExRow}`, XLSX, CURRENCY_FMT);
+        setFormula(ws, r, dc, `N('Debt Inputs'!$B$${debtExRow})`, XLSX, CURRENCY_FMT);
       } else {
         setFormula(ws, r, dc, `${cDClose}${prevExRow}`, XLSX, CURRENCY_FMT);
       }
 
-      // Monthly interest
+      // Monthly interest (halted to 0 after negative amortization triggers; blank APR normalized via N())
+      const rawIntFormula = `IF(${cDOpen}${exRow}>0,ROUND(${cDOpen}${exRow}*N('Debt Inputs'!$C$${debtExRow})/12,2),0)`;
       setFormula(
         ws,
         r,
         dc + 1,
-        `IF(${cDOpen}${exRow}>0,ROUND(${cDOpen}${exRow}*'Debt Inputs'!$C$${debtExRow}/12,2),0)`,
+        m > 0 ? `IF(${haltedExpr},0,${rawIntFormula})` : rawIntFormula,
         XLSX,
         CURRENCY_FMT
       );
 
-      // Mandatory minimum applied
+      // Mandatory minimum applied (H-1 fix: N() ensures blank minimum cell = 0; 0 if halted)
+      const rawMinFormula = `IF(${cDOpen}${exRow}>0,MIN(${cDOpen}${exRow}+${cDInt}${exRow},N('Debt Inputs'!$D$${debtExRow})),0)`;
       setFormula(
         ws,
         r,
         dc + 2,
-        `IF(${cDOpen}${exRow}>0,MIN(${cDOpen}${exRow}+${cDInt}${exRow},'Debt Inputs'!$D$${debtExRow}),0)`,
+        m > 0 ? `IF(${haltedExpr},0,${rawMinFormula})` : rawMinFormula,
         XLSX,
         CURRENCY_FMT
       );
@@ -327,13 +340,14 @@ function writeAmortizationBlock(
         CURRENCY_FMT
       );
 
-      // Extra + rollover allocated sequentially by rank via SUMIF
-      // Available extra pool = (ActiveBaselineMinimums + ExtraBudget) - TotalMinimumsAppliedThisMonth
+      // Extra + rollover allocated sequentially by rank via SUMIF (0 if halted)
+      const extraExpr = extraBudgetRef === '0' ? '0' : `N(${extraBudgetRef})`;
+      const rawExtraFormula = `IF(${cRem}${exRow}<=0,0,MIN(${cRem}${exRow},MAX(0,(SUMIF('Debt Inputs'!$B$8:$B$19,">0",'Debt Inputs'!$D$8:$D$19)+${extraExpr}-${cMin}${exRow})-SUMIF($${cRemStart}$${rankExRow}:$${cRemEnd}$${rankExRow},"<"&${cRem}$${rankExRow},$${cRemStart}${exRow}:$${cRemEnd}${exRow}))))`;
       setFormula(
         ws,
         r,
         dc + 3,
-        `IF(${cRem}${exRow}<=0,0,MIN(${cRem}${exRow},MAX(0,(SUMIF('Debt Inputs'!$B$8:$B$19,">0",'Debt Inputs'!$D$8:$D$19)+${extraBudgetRef}-${cMin}${exRow})-SUMIF($${cRemStart}$${rankExRow}:$${cRemEnd}$${rankExRow},"<"&${cRem}$${rankExRow},$${cRemStart}${exRow}:$${cRemEnd}${exRow}))))`,
+        m > 0 ? `IF(${haltedExpr},0,${rawExtraFormula})` : rawExtraFormula,
         XLSX,
         CURRENCY_FMT
       );
@@ -399,7 +413,7 @@ function buildRepaymentScheduleSheet(XLSX: any): { ws: any; meta: ReturnType<typ
 
   const colWidths = [
     10, 12, 18, 18, 18, 18, 18, 18, 18,
-    ...Array(MAX_DEBTS).fill(12),
+    ...Array(MAX_DEBTS).fill({ wch: 12, hidden: true }),
     ...Array(MAX_DEBTS * 5).fill(14)
   ];
   finalizeSheet(ws, 4 + MAX_MONTHS - 1, 9 + MAX_DEBTS + MAX_DEBTS * 5 - 1, colWidths, XLSX);
@@ -479,14 +493,14 @@ function buildStrategyComparisonSheet(XLSX: any): {
     const closeRange = `${s.close}${fRow}:${s.close}${lRow}`;
     const intRange = `${s.interest}${fRow}:${s.interest}${lRow}`;
     const payRange = `${s.totalPay}${fRow}:${s.totalPay}${lRow}`;
-    const budgetExpr = b.hasExtra ? `('Debt Inputs'!$D$20+'Debt Inputs'!$B$5)` : `'Debt Inputs'!$D$20`;
+    const budgetExpr = b.hasExtra ? `('Debt Inputs'!$D$20+N('Debt Inputs'!$B$5))` : `'Debt Inputs'!$D$20`;
 
-    // Row 5: Status
+    // Row 5: Status (detects both Month 1 and delayed multi-debt negative amortization)
     setFormula(
       ws,
       4,
       c,
-      `IF('Debt Inputs'!$B$20<=0,"No Active Debts",IF(AND('Debt Inputs'!$E$20>0,${budgetExpr}<='Debt Inputs'!$E$20),"Negative Amortization",IF(${s.close}${lRow}>0,"Exceeds 360 Months","Paid Off")))`,
+      `IF('Debt Inputs'!$B$20<=0,"No Active Debts",IF(OR(AND('Debt Inputs'!$E$20>0,${budgetExpr}<='Debt Inputs'!$E$20),AND(${s.close}${lRow}>0,${s.interest}${lRow}>=${s.totalPay}${lRow})),"Negative Amortization",IF(${s.close}${lRow}>0,"Exceeds 360 Months","Paid Off")))`,
       XLSX
     );
 
@@ -495,7 +509,7 @@ function buildStrategyComparisonSheet(XLSX: any): {
       ws,
       5,
       c,
-      `IF('Debt Inputs'!$B$20<=0,0,IF(AND('Debt Inputs'!$E$20>0,${budgetExpr}<='Debt Inputs'!$E$20),"N/A",IF(${s.close}${lRow}>0,"360+",MATCH(0,${closeRange},0))))`,
+      `IF('Debt Inputs'!$B$20<=0,0,IF(${colLetter(c)}5="Negative Amortization","N/A",IF(${s.close}${lRow}>0,"360+",MATCH(0,${closeRange},0))))`,
       XLSX,
       INT_FMT
     );
@@ -557,7 +571,13 @@ function buildStrategyComparisonSheet(XLSX: any): {
   setText(ws, 13, 0, 'INDEPENDENT 360-MONTH CALCULATION ENGINES (DO NOT EDIT BELOW THIS ROW)', XLSX);
 
   const totalCols = minBlockStart + avaBlockStart;
-  finalizeSheet(ws, 16 + MAX_MONTHS - 1, totalCols - 1, [32, 26, 26, 26], XLSX);
+  finalizeSheet(
+    ws,
+    16 + MAX_MONTHS - 1,
+    totalCols - 1,
+    [32, 26, 26, 26, ...Array(totalCols - 4).fill({ wch: 14, hidden: true })],
+    XLSX
+  );
   return { ws, snowMeta, avaMeta, minMeta };
 }
 
@@ -581,7 +601,7 @@ function buildDashboardSheet(
     ws,
     2,
     0,
-    `IF('Debt Inputs'!$B$20<=0,"STATUS: No active debt balances entered.",IF(AND('Debt Inputs'!$E$20>0,('Debt Inputs'!$D$20+'Debt Inputs'!$B$5)<='Debt Inputs'!$E$20),"WARNING: Monthly budget does not exceed Month 1 interest (Negative Amortization). Increase Minimums or Extra Payment.",IF('Repayment Schedule'!${schedMeta.summaryCols.close}${schedMeta.lastExcelRow}>0,"NOTICE: Payoff exceeds 360-month schedule capacity.","STATUS: On track for complete debt freedom.")))`,
+    `IF('Debt Inputs'!$B$20<=0,"STATUS: No active debt balances entered.",IF($B$7="N/A","WARNING: Monthly budget does not exceed monthly interest (Negative Amortization). Increase Minimums or Extra Payment.",IF('Repayment Schedule'!${schedMeta.summaryCols.close}${schedMeta.lastExcelRow}>0,"NOTICE: Payoff exceeds 360-month schedule capacity.","STATUS: On track for complete debt freedom.")))`,
     XLSX
   );
 
@@ -684,7 +704,7 @@ function buildDashboardSheet(
       ws,
       r,
       5,
-      `IF('Debt Inputs'!B${inRow}<=0,"—",IF('Repayment Schedule'!${cClose}${schedMeta.lastExcelRow}>0,"360+",MATCH(0,${closeRange},0)))`,
+      `IF(N('Debt Inputs'!B${inRow})<=0,"—",IF($B$7="N/A","N/A",IF('Repayment Schedule'!${cClose}${schedMeta.lastExcelRow}>0,"360+",MATCH(0,${closeRange},0))))`,
       XLSX,
       INT_FMT
     );
@@ -696,7 +716,7 @@ function buildDashboardSheet(
       XLSX,
       DATE_FMT
     );
-    setFormula(ws, r, 7, `IF('Debt Inputs'!B${inRow}>0,SUM(${intRange}),0)`, XLSX, CURRENCY_FMT);
+    setFormula(ws, r, 7, `IF(N('Debt Inputs'!B${inRow})<=0,0,IF($B$7="N/A","N/A",SUM(${intRange})))`, XLSX, CURRENCY_FMT);
   }
 
   // Visual Progress Trajectory Table (Annual / Milestone Progress Chart Data)
