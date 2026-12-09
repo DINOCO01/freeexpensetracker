@@ -430,14 +430,59 @@ const isEn = locale === 'en';
 
       {/* French Savings Challenges Highlight */}
       {locale === 'fr' && (
-        <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 text-xs sm:text-sm text-slate-700 space-y-1.5">
-          <p class="font-bold text-slate-900 flex items-center gap-1.5">
-            <span>🎯</span> Défis Annuels d'Épargne Structurés
-          </p>
-          <p class="text-xs text-slate-600 leading-relaxed">
-            Constituer une réserve financière devient beaucoup plus simple avec des étapes hebdomadaires claires. Selon votre objectif, suivez votre progression avec nos feuilles de calcul dédiées : le <a href="/fr/templates/52-week-savings-challenge/" class="text-emerald-700 hover:text-emerald-800 underline font-semibold">Défi Épargne 52 Semaines</a> classique (1 378 €), le <a href="/fr/templates/5000-savings-challenge/" class="text-emerald-700 hover:text-emerald-800 underline font-semibold">Défi Épargne 5 000 $</a> pour votre fonds d'urgence, l'ambitieux <a href="/fr/templates/10000-savings-challenge/" class="text-emerald-700 hover:text-emerald-800 underline font-semibold">Défi Épargne 10 000 $</a> pour vos projets d'envergure, ou le <a href="/fr/templates/biweekly-savings-challenge/" class="text-emerald-700 hover:text-emerald-800 underline font-semibold">Défi Épargne Bihebdomadaire</a> synchronisé avec 26 cycles de paie.
-          </p>
-        </div>
+        <>
+          <section class="space-y-6 border-t border-slate-100 pt-6">
+            <div class="space-y-2.5">
+              <h3 class="text-xl sm:text-2xl font-bold text-slate-900 font-['Outfit',sans-serif]">
+                Suivez vos dépenses gratuitement, sans inscription
+              </h3>
+              <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                FreeExpenseTracker vous permet d'enregistrer vos revenus et vos dépenses quotidiennes directement dans votre navigateur, sans créer de compte ni connecter vos identifiants bancaires. Vos opérations sont classées par catégorie et sauvegardées localement sur votre appareil (IndexedDB et localStorage), avec import possible de relevés PDF/CSV et de photos de reçus par OCR local.
+              </p>
+            </div>
+
+            <div class="space-y-2.5">
+              <h3 class="text-xl sm:text-2xl font-bold text-slate-900 font-['Outfit',sans-serif]">
+                Une application gratuite de gestion de budget
+              </h3>
+              <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                En plus du journal de transactions, l'application réunit la répartition budgétaire 50/30/20, l'analyse visuelle de vos postes de dépenses, un suivi d'objectifs d'épargne (fonds d'urgence, projets) et un simulateur de remboursement de dettes (boule de neige et avalanche). L'ensemble des calculs s'exécute gratuitement et instantanément dans votre navigateur.
+              </p>
+            </div>
+
+            <div class="space-y-3">
+              <h3 class="text-xl sm:text-2xl font-bold text-slate-900 font-['Outfit',sans-serif]">
+                Tracker de dépenses ou Excel : que choisir ?
+              </h3>
+              <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                Les deux approches répondent à des besoins complémentaires et peuvent être utilisées ensemble :
+              </p>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                  <h4 class="font-bold text-sm text-slate-900 font-['Outfit',sans-serif]">Tracker en ligne (application web)</h4>
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    Pratique pour saisir une dépense en quelques secondes au quotidien, visualiser instantanément votre solde et vos graphiques par catégorie sur mobile comme sur ordinateur.
+                  </p>
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                  <h4 class="font-bold text-sm text-slate-900 font-['Outfit',sans-serif]">Excel ou Google Sheets</h4>
+                  <p class="text-xs text-slate-600 leading-relaxed">
+                    Idéal si vous préférez personnaliser vos propres colonnes, conserver des archives annuelles par fichier ou modifier des formules de calcul détaillées hors ligne via nos <a href="/fr/templates/" class="text-emerald-700 hover:text-emerald-800 underline font-semibold">modèles Excel gratuits</a>.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 text-xs sm:text-sm text-slate-700 space-y-1.5">
+            <p class="font-bold text-slate-900 flex items-center gap-1.5">
+              <span>🎯</span> Défis Annuels d'Épargne Structurés
+            </p>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Constituer une réserve financière devient beaucoup plus simple avec des étapes hebdomadaires claires. Selon votre objectif, suivez votre progression avec nos feuilles de calcul dédiées : le <a href="/fr/templates/52-week-savings-challenge/" class="text-emerald-700 hover:text-emerald-800 underline font-semibold">Défi Épargne 52 Semaines</a> classique (1 378 €), le <a href="/fr/templates/5000-savings-challenge/" class="text-emerald-700 hover:text-emerald-800 underline font-semibold">Défi Épargne 5 000 $</a> pour votre fonds d'urgence, l'ambitieux <a href="/fr/templates/10000-savings-challenge/" class="text-emerald-700 hover:text-emerald-800 underline font-semibold">Défi Épargne 10 000 $</a> pour vos projets d'envergure, ou le <a href="/fr/templates/biweekly-savings-challenge/" class="text-emerald-700 hover:text-emerald-800 underline font-semibold">Défi Épargne Bihebdomadaire</a> synchronisé avec 26 cycles de paie.
+            </p>
+          </div>
+        </>
       )}
 
       <!-- Footer CTA -->

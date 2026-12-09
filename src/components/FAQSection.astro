@@ -13,48 +13,58 @@ interface Props {
 
 const { locale = 'en' } = Astro.props;
 
-export const getFaqData = (loc: SupportedLocale = 'en'): FAQItem[] => [
-  {
-    question: t('faq.q1', loc),
-    answer: t('faq.a1', loc),
-    category: t('faq.catGeneralPricing', loc)
-  },
-  {
-    question: t('faq.q2', loc),
-    answer: t('faq.a2', loc),
-    category: t('faq.catGeneralPricing', loc)
-  },
-  {
-    question: t('faq.q3', loc),
-    answer: t('faq.a3', loc),
-    category: t('faq.catPrivacySecurity', loc)
-  },
-  {
-    question: t('faq.q4', loc),
-    answer: t('faq.a4', loc),
-    category: t('faq.catHowToDIY', loc)
-  },
-  {
-    question: t('faq.q5', loc),
-    answer: t('faq.a5', loc),
-    category: t('faq.catFinancialStrategy', loc)
-  },
-  {
-    question: t('faq.q6', loc),
-    answer: t('faq.a6', loc),
-    category: t('faq.catFinancialStrategy', loc)
-  },
-  {
-    question: t('faq.q7', loc),
-    answer: t('faq.a7', loc),
-    category: t('faq.catFinancialStrategy', loc)
-  },
-  {
-    question: t('faq.q8', loc),
-    answer: t('faq.a8', loc),
-    category: t('faq.catHowToDIY', loc)
+export const getFaqData = (loc: SupportedLocale = 'en'): FAQItem[] => {
+  const base: FAQItem[] = [
+    {
+      question: t('faq.q1', loc),
+      answer: t('faq.a1', loc),
+      category: t('faq.catGeneralPricing', loc)
+    },
+    {
+      question: t('faq.q2', loc),
+      answer: t('faq.a2', loc),
+      category: t('faq.catGeneralPricing', loc)
+    },
+    {
+      question: t('faq.q3', loc),
+      answer: t('faq.a3', loc),
+      category: t('faq.catPrivacySecurity', loc)
+    },
+    {
+      question: t('faq.q4', loc),
+      answer: t('faq.a4', loc),
+      category: t('faq.catHowToDIY', loc)
+    },
+    {
+      question: t('faq.q5', loc),
+      answer: t('faq.a5', loc),
+      category: t('faq.catFinancialStrategy', loc)
+    },
+    {
+      question: t('faq.q6', loc),
+      answer: t('faq.a6', loc),
+      category: t('faq.catFinancialStrategy', loc)
+    },
+    {
+      question: t('faq.q7', loc),
+      answer: t('faq.a7', loc),
+      category: t('faq.catFinancialStrategy', loc)
+    },
+    {
+      question: t('faq.q8', loc),
+      answer: t('faq.a8', loc),
+      category: t('faq.catHowToDIY', loc)
+    }
+  ];
+  if (loc === 'fr') {
+    base.push(
+      { question: t('faq.q9', loc), answer: t('faq.a9', loc), category: t('faq.catGeneralPricing', loc) },
+      { question: t('faq.q10', loc), answer: t('faq.a10', loc), category: t('faq.catAppComparison', loc) },
+      { question: t('faq.q11', loc), answer: t('faq.a11', loc), category: t('faq.catComparison', loc) }
+    );
   }
-];
+  return base;
+};
 
 export const FAQ_DATA = getFaqData('en');
 const currentFaqData = getFaqData(locale);

@@ -569,7 +569,13 @@ export const fr = {
     q7: "Comment calculer son ratio d'endettement (DTI) ?",
     a7: "Divisez le total de vos mensualités de dettes par vos revenus bruts mensuels, puis multipliez par 100 (par exemple : 1 500 € ÷ 6 000 € × 100 = 25 %). Un ratio inférieur à 36 % est considéré comme sain, tandis qu'un ratio supérieur à 43 % signale un risque financier.",
     q8: "Comment partager une addition avec des montants différents ?",
-    a8: "Utilisez le partage d'addition détaillé où chacun règle ses propres consommations individuelles, tandis que les frais communs (taxes, pourboires, service) sont répartis proportionnellement au sous-total de chaque convive."
+    a8: "Utilisez le partage d'addition détaillé où chacun règle ses propres consommations individuelles, tandis que les frais communs (taxes, pourboires, service) sont répartis proportionnellement au sous-total de chaque convive.",
+    q9: "Peut-on suivre ses dépenses gratuitement et sans inscription ?",
+    a9: "Oui. Sur FreeExpenseTracker, vous pouvez saisir vos revenus et vos dépenses immédiatement sans créer de compte ni fournir d'adresse e-mail. Vos données restent enregistrées localement dans votre navigateur.",
+    q10: "Quelle application gratuite utiliser pour gérer son budget ?",
+    a10: "FreeExpenseTracker propose une application web gratuite qui réunit le suivi quotidien des dépenses, la répartition budgétaire 50/30/20, la planification des objectifs d'épargne et un simulateur de remboursement de dettes, sans abonnement.",
+    q11: "Quelle différence entre un tracker de dépenses et Excel ?",
+    a11: "Un tracker en ligne simplifie la saisie rapide au quotidien et calcule automatiquement vos graphiques par catégorie, tandis qu'Excel ou Google Sheets offre une personnalisation libre des formules et des archives mensuelles par fichier."
   },
   seoGuide: {
     badge: "Guide Financier Complet & Présentation des Outils",

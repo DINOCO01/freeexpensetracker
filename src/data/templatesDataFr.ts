@@ -12,6 +12,7 @@ export interface TemplateDataFr {
   keyFormulas: string[];
   purpose: string;
   overview: string;
+  contextualLinkHtml?: string;
   howToUse: string[];
   whoBenefits: string[];
   faq: { question: string; answer: string }[];
@@ -38,6 +39,7 @@ export const TEMPLATES_DATA_FR: TemplateDataFr[] = [
       "Taux d'Épargne par Paie = (Épargne Allouée ÷ Salaire Net Total) × 100"
     ],
     "purpose": "Conçu pour le budget base zéro et la gestion de paie à paie, ce modèle vous permet d'attribuer une mission financière précise à chaque euro dès son encaissement sur votre compte bancaire, éliminant les découverts de fin de mois.",
+    "contextualLinkHtml": "Complétez votre répartition par salaire en suivant chaque dépense réelle avec notre outil pour <a href=\"/fr/\" class=\"text-emerald-700 hover:text-emerald-800 underline font-semibold\">gérer son budget au quotidien</a>.",
     "overview": "Le modèle de budget par salaire s'adresse aux personnes et foyers dont les flux de revenus suivent une fréquence régulière (bimensuelle, bihebdomadaire ou mensuelle) et qui souhaitent éviter le décalage habituel entre les dates de factures et l'arrivée des fonds. Plutôt que de vous fier à des moyennes mensuelles abstraites qui masquent les tensions ponctuelles de trésorerie, vous ventilez vos charges fixes (loyer, assurances, électricité) et vos enveloppes hebdomadaires de dépenses courantes sur la paie qui les finance directement. Cette approche proactive garantit que vos comptes restent toujours approvisionnés avant chaque prélèvement automatique.",
     "howToUse": [
       "Inscrivez le montant net exact perçu lors de votre versement de salaire dans la case Revenu Principal.",
@@ -95,6 +97,7 @@ export const TEMPLATES_DATA_FR: TemplateDataFr[] = [
       "Mois Restants = NPER(Taux_Mensuel; -Mensualité; Capital_Restant)"
     ],
     "purpose": "Feuille de calcul interactive organisant le remboursement accéléré de vos emprunts selon la méthode boule de neige : vous remboursez les plus petits soldes en premier pour remporter des victoires psychologiques rapides.",
+    "contextualLinkHtml": "Avant d'allouer un surplus à votre plus petite dette, identifiez votre marge mensuelle grâce à notre <a href=\"/fr/\" class=\"text-emerald-700 hover:text-emerald-800 underline font-semibold\">suivi des dépenses gratuit</a>.",
     "overview": "La méthode boule de neige (Debt Snowball) est l'une des stratégies d'élimination des dettes les plus populaires et efficaces au monde. Contrairement aux approches purement théoriques qui privilégient les taux d'intérêt, cette méthode mise sur la psychologie comportementale humaine. En concentrant tout votre effort financier sur votre dette la plus faible tout en maintenant les mensualités minimales sur les autres, vous obtenez rapidement une première extinction de crédit en quelques mois. Ce premier succès libère une trésorerie mensuelle supplémentaire qui vient grossir le remboursement de la dette suivante, créant un puissant effet d'accélération continu.",
     "howToUse": [
       "Dressez l'inventaire de tous vos crédits non immobiliers : cartes de crédit, prêts personnels, crédit auto, facilités de paiement.",
@@ -152,6 +155,7 @@ export const TEMPLATES_DATA_FR: TemplateDataFr[] = [
       "Allocation Prioritaire = Mensualité Minimum + Trésorerie d'Accélération Dédiée"
     ],
     "purpose": "Tableur d'optimisation financière mathématique conçu pour minimiser le montant total des intérêts bancaires payés en priorisant les dettes aux taux d'intérêt les plus élevés.",
+    "contextualLinkHtml": "Dégagez davantage de trésorerie pour vos dettes à taux élevé en contrôlant vos sorties d'argent avec notre <a href=\"/fr/\" class=\"text-emerald-700 hover:text-emerald-800 underline font-semibold\">outil gratuit pour suivre ses dépenses</a>.",
     "overview": "La stratégie de la dette avalanche est la méthode la plus efficace sur le plan mathématique pur pour effacer vos obligations financières. Contrairement à la méthode boule de neige qui classe les dossiers selon le montant restant, l'avalanche ordonne vos dettes par ordre décroissant de taux d'intérêt annuel (TAEG). Vous assurez les mensualités minimales sur l'ensemble de vos comptes, et orientez la totalité de votre surplus d'épargne mensuel vers le prêt dont le taux d'intérêt est le plus lourd. Une fois ce crédit le plus onéreux liquidé, vous transférez cette capacité d'amortissement vers le taux immédiatement inférieur. Vous réduisez ainsi drastiquement l'enrichissement des banques à votre détriment.",
     "howToUse": [
       "Listez tous vos passifs financiers avec leur montant exigible, taux nominal ou TAEG, et mensualité minimale contractuelle.",
@@ -209,6 +213,7 @@ export const TEMPLATES_DATA_FR: TemplateDataFr[] = [
       "Capacité d'Emprunt Maximale = (Revenus Bruts × 0,35) - Charges Financières Actuelles"
     ],
     "purpose": "Outil d'analyse financière permettant de mesurer avec exactitude votre taux d'endettement et votre capacité résiduelle d'emprunt conformément aux critères d'octroi bancaires européens et internationaux.",
+    "contextualLinkHtml": "Maintenez un ratio d'endettement sain sur la durée en associant ce calcul à un <a href=\"/fr/\" class=\"text-emerald-700 hover:text-emerald-800 underline font-semibold\">suivi du budget et des dépenses</a> régulier.",
     "overview": "Le taux d'endettement (Debt-to-Income ou DTI) est le principal indicateur examiné par les établissements bancaires et courtiers avant d'accorder un crédit immobilier, un prêt professionnel ou un prêt à la consommation. Il mesure la part de vos revenus mensuels absorbée par le remboursement de vos charges de crédits obligatoires. En France et dans la zone euro, les recommandations du Haut Conseil de Stabilité Financière (HCSF) fixent généralement le seuil maximal d'endettement à 35 % assurance comprise. Ce simulateur vous permet d'anticiper l'audit des banques, de calculer votre reste à vivre et d'assainir votre profil emprunteur avant de déposer une demande de prêt.",
     "howToUse": [
       "Renseignez vos revenus réguliers : salaires fixes nets imposables, primes lissées sur l'année, revenus locatifs pondérés ou pensions.",
@@ -266,6 +271,7 @@ export const TEMPLATES_DATA_FR: TemplateDataFr[] = [
       "Gain Remboursement Anticipé = Durée_Initiale - Nouvelle_Durée_Mois"
     ],
     "purpose": "Simulateur complet pour visualiser l'échéancier de votre prêt étudiant, mesurer le coût de la période de franchise (différé) et simuler l'accélération de votre remboursement.",
+    "contextualLinkHtml": "Équilibrez vos mensualités de prêt étudiant et vos charges courantes grâce à notre <a href=\"/fr/\" class=\"text-emerald-700 hover:text-emerald-800 underline font-semibold\">application de gestion de budget gratuite</a>.",
     "overview": "Le prêt étudiant représente souvent la première dette d'envergure contractée par un jeune diplômé entrant sur le marché du travail. Entre la période de franchise totale ou partielle pendant les études et l'entrée dans la phase d'amortissement, il est facile de sous-estimer le volume total des intérêts capitalisés. Ce planificateur Excel modélise fidèlement votre échéancier complet. Il vous permet de tester l'effet concret d'un versement mensuel supplémentaire ou d'un remboursement partiel anticipé, démontrant comment un effort modeste de 50 € à 100 € par mois peut raccourcir votre période de remboursement de plusieurs années.",
     "howToUse": [
       "Indiquez le capital total emprunté pour financer vos études, le taux d'intérêt contractuel et la durée totale en années.",
@@ -323,6 +329,7 @@ export const TEMPLATES_DATA_FR: TemplateDataFr[] = [
       "Coût Total de Possession (TCO) = Mensualités + Assurance + Carburant + Entretien + Décote"
     ],
     "purpose": "Feuille de calcul complète pour évaluer le coût total de financement d'un véhicule neuf ou d'occasion, comparer les offres de crédit et mesurer le coût de possession réel.",
+    "contextualLinkHtml": "Intégrez votre mensualité auto, l'assurance et le carburant dans notre <a href=\"/fr/\" class=\"text-emerald-700 hover:text-emerald-800 underline font-semibold\">tracker de dépenses gratuit</a> pour vérifier votre reste à vivre.",
     "overview": "L'achat d'un véhicule représente le deuxième poste de dépenses de nombreux foyers après le logement. Pourtant, la plupart des acheteurs se concentrent uniquement sur le montant de la mensualité sans mesurer le coût global du crédit ni les dépenses annexes obligatoires. Ce calculateur Excel vous aide à négocier sereinement votre financement auto : vous déterminez le montant exact des intérêts bancaires selon votre apport, comparez différentes durées d'emprunt (36, 48, 60 ou 72 mois) et visualisez le coût d'usage complet (carburant, assurance, entretien préventif et dépréciation kilométrique).",
     "howToUse": [
       "Indiquez le prix d'achat clé en main du véhicule (options, carte grise et frais de mise en route inclus).",
@@ -380,6 +387,7 @@ export const TEMPLATES_DATA_FR: TemplateDataFr[] = [
       "Amortissement du Capital = Mensualité - (Capital_Restant_Dû × Taux_Mensuel)"
     ],
     "purpose": "Générateur complet de tableau d'amortissement pour prêt immobilier résidentiel avec calcul des intérêts, ventilation de l'assurance emprunteur et simulation des remboursements anticipés.",
+    "contextualLinkHtml": "Anticipez l'impact d'une mensualité immobilière sur votre foyer en suivant vos charges fixes via notre <a href=\"/fr/\" class=\"text-emerald-700 hover:text-emerald-800 underline font-semibold\">outil de suivi des dépenses</a>.",
     "overview": "L'emprunt immobilier est généralement l'engagement financier le plus lourd d'une vie. Sur une période de 15, 20 ou 25 ans, une infime variation de taux ou de frais d'assurance représente des dizaines de milliers d'euros de différence sur le coût final. Ce classeur Excel génère un échéancier complet mois par mois, décomposant chaque prélèvement entre capital remboursé, intérêts bancaires et prime d'assurance. Grâce à son module de remboursement anticipé, vous visualisez immédiatement le gain financier spectaculaire obtenu en versant quelques centaines d'euros d'amortissement supplémentaire chaque année.",
     "howToUse": [
       "Saisissez le montant total du prêt immobilier après déduction de votre apport personnel et des frais de notaire.",
@@ -437,6 +445,7 @@ export const TEMPLATES_DATA_FR: TemplateDataFr[] = [
       "Rente Mensuelle Estimée = (Capital_Retraite × Taux_Retrait_Sûr) ÷ 12"
     ],
     "purpose": "Simulateur d'investissement à long terme permettant de modéliser la constitution de votre patrimoine de retraite grâce à la force des intérêts composés et des versements programmés.",
+    "contextualLinkHtml": "Libérez plus d'épargne pour vos versements retraite en apprenant à <a href=\"/fr/\" class=\"text-emerald-700 hover:text-emerald-800 underline font-semibold\">gérer votre budget au quotidien</a> sans inscription.",
     "overview": "Préparer sa retraite est un impératif universel face aux incertitudes qui pèsent sur les régimes de retraite par répartition. Plus vous commencez tôt à placer une somme régulière, plus l'effet boule de neige des intérêts composés travaille en votre faveur : au bout de 20 ou 30 ans, les gains réinvestis dépassent largement le total des sommes que vous avez sorties de votre poche. Ce planificateur Excel d'épargne retraite modélise l'évolution de votre portefeuille selon votre âge actuel, votre âge de départ souhaité, vos versements mensuels et un taux de rendement moyen réaliste (actions mondiales, obligations ou fonds euros).",
     "howToUse": [
       "Indiquez votre âge actuel et l'âge visé pour la cessation d'activité professionnelle ou l'indépendance financière.",
@@ -494,6 +503,7 @@ export const TEMPLATES_DATA_FR: TemplateDataFr[] = [
       "Capital à Horizon = VC(Taux_Annuel; Années; -Versements_Annuels; -Capital_Initial)"
     ],
     "purpose": "Outil de projection de patrimoine à long terme pour évaluer la croissance d'une enveloppe d'investissement défiscalisée ou d'un portefeuille d'actions régulier avec versements automatisés.",
+    "contextualLinkHtml": "Vérifiez combien vous pouvez investir chaque mois après vos charges essentielles avec notre <a href=\"/fr/\" class=\"text-emerald-700 hover:text-emerald-800 underline font-semibold\">suivi des dépenses gratuit</a>.",
     "overview": "Bâtir un patrimoine financier solide repose sur une règle simple : la régularité des versements combinée au temps de détention sur les marchés. Que vous investissiez via un compte individuel de retraite, une assurance-vie ou un plan d'épargne en actions, ce modèle Excel projette année par année la croissance de vos actifs. Vous mesurez précisément à quel moment les gains annuels générés par vos investissements dépassent le montant de votre salaire ou de votre contribution annuelle, marquant le franchissement d'une étape décisive vers l'indépendance financière.",
     "howToUse": [
       "Indiquez votre capital de départ actuel disponible pour votre stratégie d'investissement à long terme.",
@@ -552,6 +562,7 @@ export const TEMPLATES_DATA_FR: TemplateDataFr[] = [
       "Progression Actuelle (%) = (Épargne_Disponible ÷ Objectif_Cible) × 100"
     ],
     "purpose": "Feuille d'évaluation méthodique pour chiffrer vos dépenses vitales incompressibles et bâtir un matelas de sécurité de 3 à 6 mois pour immuniser votre foyer contre les aléas de la vie.",
+    "contextualLinkHtml": "Calculez votre niveau de dépenses mensuelles indispensables en quelques clics grâce à notre <a href=\"/fr/\" class=\"text-emerald-700 hover:text-emerald-800 underline font-semibold\">suivi du budget et des dépenses</a>.",
     "overview": "Le fonds d'urgence est la pierre angulaire absolue de toute santé financière durable. Sans épargne de précaution disponible immédiatement, le moindre imprévu de la vie quotidienne — une panne automobile imprévue, un problème de santé, une toiture à réparer ou une perte d'emploi temporaire — vous contraint à vous endetter par des crédits revolving coûteux ou à liquider vos investissements au pire moment. Ce planificateur Excel classe vos dépenses entre charges incompressibles vitales et dépenses de confort, calcule votre objectif d'épargne personnalisé et trace un plan d'alimentation par étapes pour sécuriser votre foyer.",
     "howToUse": [
       "Recensez dans la colonne Charges Incompressibles vos dépenses vitales : logement, électricité, nourriture de base, santé, assurances et transport.",
@@ -609,6 +620,7 @@ export const TEMPLATES_DATA_FR: TemplateDataFr[] = [
       "Économie Immédiate Réalisée = SOMME.SI(Statut; \"À Résilier\"; Plage_Coûts_Annuels)"
     ],
     "purpose": "Feuille d'inventaire exhaustif de tous vos contrats récurrents (streaming, forfaits mobiles, salles de sport, logiciels) pour traquer les prélèvements fantômes et libérer du pouvoir d'achat.",
+    "contextualLinkHtml": "Une fois vos abonnements superflus résiliés, surveillez vos prélèvements récurrents avec notre <a href=\"/fr/\" class=\"text-emerald-700 hover:text-emerald-800 underline font-semibold\">outil gratuit pour suivre ses dépenses</a>.",
     "overview": "À l'ère des abonnements automatiques et des micro-prélèvements invisibles, les fuites financières récurrentes s'accumulent insidieusement. Dix euros pour un service de streaming délaissé, quinze euros pour une application mobile oubliée, quarante euros pour une salle de sport désertée... Ces montants fragmentés semblent dérisoires au mois le mois, mais totalisent fréquemment entre 800 € et 2 000 € gaspillés chaque année. Ce classeur Excel recense l'intégralité de vos abonnements, calcule leur coût annualisé réel et vous aide à décider froidement : conserver, renégocier ou résilier immédiatement.",
     "howToUse": [
       "Ouvrez vos trois derniers relevés de compte bancaire pour repérer tous les prélèvements automatiques récurrents.",
@@ -666,6 +678,7 @@ export const TEMPLATES_DATA_FR: TemplateDataFr[] = [
       "Statut d'Échéance = SI(Épargne_Actuelle >= Montant_Cible; \"Objectif Atteint\"; \"En Cours\")"
     ],
     "purpose": "Modèle d'organisation de cagnottes d'épargne dédiées (sinking funds) pour provisionner chaque mois vos dépenses annuelles ou exceptionnelles prévisibles et préserver votre trésorerie courante.",
+    "contextualLinkHtml": "Alimentez vos fonds dédiés (vacances, entretien, impôts) sans déséquilibrer votre mois via notre <a href=\"/fr/\" class=\"text-emerald-700 hover:text-emerald-800 underline font-semibold\">application de gestion de budget gratuite</a>.",
     "overview": "La plupart des déséquilibres budgétaires ne proviennent pas de dépenses imprévisibles, mais de dépenses parfaitement prévisibles dont on néglige la planification ! La taxe foncière annuelle, la prime d'assurance automobile, les révisions mécaniques, les cadeaux de Noël ou les vacances d'été ne sont pas des urgences : ce sont des certitudes calendaires. La méthode des fonds dédiés (Sinking Funds) consiste à diviser le coût total de chaque événement futur par le nombre de mois qui vous en sépare, puis à épargner cette quote-part mensuelle. Le jour où la facture arrive, vous la réglez l'esprit totalement tranquille.",
     "howToUse": [
       "Listez l'ensemble de vos dépenses prévisibles des 12 prochains mois (primes d'assurance, entretien auto, Noël, vacances, impôts).",
@@ -723,6 +736,7 @@ export const TEMPLATES_DATA_FR: TemplateDataFr[] = [
       "Variation Mensuelle = Valeur_Mois_En_Cours - Valeur_Mois_Précédent"
     ],
     "purpose": "Feuille de calcul patrimoniale consolidée pour récapituler l'ensemble de vos actifs et passifs, mesurer votre valeur nette réelle et visualiser l'évolution de votre enrichissement dans le temps.",
+    "contextualLinkHtml": "Améliorez votre patrimoine net mois après mois en maîtrisant votre flux de trésorerie avec notre <a href=\"/fr/\" class=\"text-emerald-700 hover:text-emerald-800 underline font-semibold\">outil de suivi des dépenses</a>.",
     "overview": "Le revenu est ce que vous gagnez, mais le patrimoine net est ce que vous conservez ! Gagner un salaire élevé ne garantit pas la sécurité financière si chaque euro gagné est absorbé par des dettes ou des dépenses éphémères. Le patrimoine net — calculé en soustrayant le total de vos dettes du total de vos possessions — est le baromètre absolu et ultime de votre progression financière. En actualisant ce modèle chaque trimestre ou chaque mois, vous observez concrètement la montée en puissance de vos investissements et l'érosion de vos emprunts, transformant vos efforts quotidiens en patrimoine durable.",
     "howToUse": [
       "Renseignez vos actifs liquides : comptes courants, livrets d'épargne réglementés et fonds de précaution.",
@@ -780,6 +794,7 @@ export const TEMPLATES_DATA_FR: TemplateDataFr[] = [
       "Ratio Dépenses Fixes = (Charges_Incompressibles ÷ Revenus_Totaux) × 100"
     ],
     "purpose": "Poste de commandement financier complet réunissant vos indicateurs clés de performance : cash-flow mensuel, taux d'épargne, structure des dépenses et décrue des dettes dans une interface visuelle épurée.",
+    "contextualLinkHtml": "Pour alimenter votre tableau de bord avec des chiffres exacts, consignez vos achats quotidiens dans notre <a href=\"/fr/\" class=\"text-emerald-700 hover:text-emerald-800 underline font-semibold\">tracker de dépenses gratuit</a>.",
     "overview": "Prendre les bonnes décisions financières exige d'avoir accès à des indicateurs clairs et synthétiques plutôt que de se perdre dans des centaines de lignes de relevés bancaires. Le tableau de bord financier personnel agit comme le tableau de bord de votre voiture : il met en lumière vos signaux vitaux sans surcharge cognitive. D'un seul coup d'œil, vous surveillez votre taux d'épargne mensuel, l'évolution de vos dépenses par grand pôle (50/30/20), votre trésorerie nette et la réduction de votre endettement. C'est l'outil d'arbitrage parfait pour piloter son budget en toute sérénité.",
     "howToUse": [
       "Saisissez les totaux mensuels de vos rentrées financières et de vos dépenses réparties par catégorie principale.",
@@ -837,6 +852,7 @@ export const TEMPLATES_DATA_FR: TemplateDataFr[] = [
       "Moyenne Quotidienne = Total_Dépenses_Mois ÷ Nombre_Jours_Mois"
     ],
     "purpose": "Feuille d'analyse granulaire pour disséquer vos sorties d'argent par pôle de consommation, identifier vos postes d'achats impulsifs et optimiser vos arbitrages budgétaires.",
+    "contextualLinkHtml": "Passez du bilan mensuel à l'enregistrement en direct dès chaque achat grâce à notre <a href=\"/fr/\" class=\"text-emerald-700 hover:text-emerald-800 underline font-semibold\">suivi des dépenses gratuit</a> dans le navigateur.",
     "overview": "Vous arrive-t-il de constater que votre compte bancaire est à sec le 25 du mois sans réussir à identifier où votre argent s'est envolé ? L'analyseur mensuel des dépenses est le microscope financier dont vous avez besoin. Il ventile vos dépenses par commerçant, pôle de consommation et type de paiement, révélant les petites habitudes quotidiennes apparemment inoffensives (cafés à emporter, déjeuners à l'extérieur, livraisons express) qui siphonnent discrètement votre pouvoir d'achat. En identifiant précisément vos centres de coûts disproportionnés, vous reprenez la main sur vos arbitrages en pleine conscience.",
     "howToUse": [
       "Exportez le fichier CSV ou relevé de votre banque et collez vos transactions du mois dans l'onglet de saisie.",
@@ -894,6 +910,7 @@ export const TEMPLATES_DATA_FR: TemplateDataFr[] = [
       "Taux de Factures en Prélèvement Auto = NB.SI(Mode; \"Prélèvement\") ÷ NB.TOTAL"
     ],
     "purpose": "Calendrier centralisé de vos obligations financières pour suivre les dates limites de règlement, sécuriser vos prélèvements automatiques et bannir définitivement les pénalités de retard.",
+    "contextualLinkHtml": "Combinez votre calendrier d'échéances fixes avec notre outil pour <a href=\"/fr/\" class=\"text-emerald-700 hover:text-emerald-800 underline font-semibold\">gérer son budget au quotidien</a> et éviter tout découvert.",
     "overview": "Un oubli de facture peut coûter cher : frais de rejet de prélèvement bancaire, pénalités de retard, coupures de service ou dégradation de votre relation avec votre banquier. Entre le loyer, l'électricité, l'eau, internet, la cantine des enfants et les cotisations d'assurance, mémoriser chaque date d'échéance devient un véritable casse-tête mental. Cette feuille de suivi mensuel des factures centralise toutes vos échéances sur une grille calendrier claire. Vous cochez chaque paiement au fur et à mesure, visualisez les prélèvements à venir et gardez une trésorerie toujours calibrée sur votre compte courant.",
     "howToUse": [
       "Listez l'ensemble de vos factures fixes mensuelles avec le nom du créancier, le montant estimé et le jour d'échéance dans le mois.",
@@ -952,6 +969,7 @@ export const TEMPLATES_DATA_FR: TemplateDataFr[] = [
       "Cumul Réalisé = SOMME.SI(Cases_Cochées; VRAI; Montants_Épargne)"
     ],
     "purpose": "Le jeu d'épargne progressif le plus populaire au monde, conçu pour développer une habitude financière d'une régularité sans faille et accumuler 1 378 € en 52 semaines sans effort brutal.",
+    "contextualLinkHtml": "Trouvez facilement les quelques euros hebdomadaires du défi en repérant vos marges dans notre <a href=\"/fr/\" class=\"text-emerald-700 hover:text-emerald-800 underline font-semibold\">outil gratuit pour suivre ses dépenses</a>.",
     "overview": "Le Défi Épargne 52 Semaines a transformé les finances de millions de personnes à travers le monde. Son principe est d'une simplicité géniale : en semaine 1, vous mettez de côté 1 € ; en semaine 2, vous mettez 2 € ; en semaine 3, 3 €... et ainsi de suite jusqu'à la semaine 52 où vous déposez 52 €. Grâce à ce démarrage en douceur, vous ancrez une routine d'épargne sans jamais ressentir de privation brutale. Au bout d'une année complète, vous avez accumulé très exactement 1 378 € ! Ce tableur Excel complet inclut le calendrier classique, la version inversée (pour les personnes préférant commencer fort) et le format bihebdomadaire adapté aux rythmes de paie.",
     "howToUse": [
       "Téléchargez le classeur Excel (.xlsx) ou la version PDF prête à imprimer sur une page.",
@@ -1010,6 +1028,7 @@ export const TEMPLATES_DATA_FR: TemplateDataFr[] = [
       "Avancement Global = SOMME.SI(Validation; VRAI; Montants) ÷ 5000"
     ],
     "purpose": "Calendrier d'épargne structuré et progressif sur 52 semaines conçu pour accumuler un fonds de sécurité robuste de 5 000 $ en une année avec cases à cocher et suivi dynamique.",
+    "contextualLinkHtml": "Sécurisez votre objectif de 5 000 $ sur l'année en gardant un œil sur chaque catégorie avec notre <a href=\"/fr/\" class=\"text-emerald-700 hover:text-emerald-800 underline font-semibold\">suivi du budget et des dépenses</a>.",
     "overview": "Atteindre un palier de 5 000 $ d'épargne liquide change profondément votre sérénité au quotidien. Ce montant représente pour la grande majorité des ménages un véritable fonds de sécurité complet capable d'absorber n'importe quel coup dur de la vie sans jamais emprunter un centime. Le Défi Épargne 5 000 $ structure cet objectif ambitieux sous forme d'une progression hebdomadaire douce : en démarrant à seulement 20 $ en première semaine et en augmentant de 3 $ chaque semaine (23 $, 26 $, 29 $...), l'effort reste parfaitement digeste et proportionné tout au long de l'année. Ce classeur Excel complet inclut les versions classique et inversée ainsi qu'une fiche PDF imprimable prête à l'emploi.",
     "howToUse": [
       "Téléchargez la feuille de calcul Excel (.xlsx) ou la fiche récapitulative PDF prête pour l'impression.",
@@ -1068,6 +1087,7 @@ export const TEMPLATES_DATA_FR: TemplateDataFr[] = [
       "Palier Trimestriel = SOMME(Semaines_du_Trimestre) pour valider chaque quart d'année"
     ],
     "purpose": "Le défi d'épargne reine pour franchir le cap symbolique et transformateur des cinq chiffres d'épargne liquide (10 000 $) en une année grâce à un plan d'action millimétré.",
+    "contextualLinkHtml": "Atteindre 10 000 $ d'épargne demande une vision claire de votre reste à épargner via notre <a href=\"/fr/\" class=\"text-emerald-700 hover:text-emerald-800 underline font-semibold\">application de gestion de budget gratuite</a>.",
     "overview": "Détenir 10 000 $ d'épargne disponible est un tournant décisif dans une vie financière : ce capital vous confère un pouvoir d'action inédit, une sérénité totale face aux imprévus et la possibilité de saisir de réelles opportunités d'investissement. Le Défi Épargne 10 000 $ décompose cet objectif impressionnant en paliers hebdomadaires concrets. Débutant à 25 $ en semaine 1 pour monter progressivement jusqu'à 359 $ en semaine 52, le calendrier vous pousse à optimiser continuellement vos dépenses et à dénicher de nouvelles rentrées d'argent tout au long de l'année pour franchir la ligne d'arrivée avec 10 000 $ nets sur votre compte.",
     "howToUse": [
       "Téléchargez la feuille Excel (.xlsx) ou la fiche PDF d'objectifs prête à imprimer.",
@@ -1126,6 +1146,7 @@ export const TEMPLATES_DATA_FR: TemplateDataFr[] = [
       "Moyenne par Période = 5 000 $ ÷ 26 = 192,31 $ par paie"
     ],
     "purpose": "Feuille de route d'épargne calquée sur 26 cycles de paie bihebdomadaires permettant d'économiser 5 000 $ en parfaite harmonie avec la date de versement de votre salaire.",
+    "contextualLinkHtml": "Suivez vos dépenses entre deux paies afin de sécuriser chaque versement bihebdomadaire avec notre <a href=\"/fr/\" class=\"text-emerald-700 hover:text-emerald-800 underline font-semibold\">outil de suivi des dépenses</a>.",
     "overview": "Pour les salariés rémunérés toutes les deux semaines (soit 26 paies par an), suivre un calendrier d'épargne hebdomadaire classique peut s'avérer contraignant car il oblige à virer des fonds des semaines où aucune rentrée d'argent n'a lieu. Le Défi Épargne Bihebdomadaire résout ce problème d'adéquation de trésorerie : il fait coïncider très exactement chaque dépôt d'épargne avec le jour de réception de votre paie. En débutant à 50 $ lors de la première paie pour progresser régulièrement jusqu'à 338 $ lors de la 26e paie, vous accumulez exactement 5 000 $ sur l'année sans jamais risquer de découvert bancaire.",
     "howToUse": [
       "Téléchargez la feuille de calcul Excel (.xlsx) ou la version imprimable PDF.",
