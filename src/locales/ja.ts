@@ -1,8 +1,8 @@
 export const ja = {
   meta: {
     siteName: "Free Expense Tracker",
-    title: "無料家計簿アプリ - 最高の支出管理ツール・Excel＆Googleスプレッドシートテンプレート",
-    description: "完全無料の支出管理ツールでスマートに家計管理。ExcelやGoogleスプレッドシートのテンプレートをダウンロード、またはレシートOCR読み取り対応のセキュアなWebアプリを利用できます。登録不要・100%プライベート。",
+    title: "無料の支出管理・家計簿ツール｜Free Expense Tracker",
+    description: "毎日の収入と支出を簡単に記録して、家計を見える化。予算管理、支出分析、貯蓄目標の管理に役立つ無料ツール。登録不要です。",
     keywords: "無料家計簿, 支出管理アプリ, エクセル 家計簿 テンプレート, スプレッドシート 家計簿, 個人財務, 貯蓄計画"
   },
   nav: {
