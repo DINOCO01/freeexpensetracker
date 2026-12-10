@@ -5228,7 +5228,17 @@ const currencyLabel = currencyLabels[locale] || 'Change Currency';
     return billSplitterInitPromise;
   }
 
+  function setManualGoalFormVisibility(show: boolean) {
+    const sectionAddGoal = document.getElementById('section-add-goal');
+    const mobileAddGoalBtn = document.getElementById('mobile-btn-scroll-to-add-goal');
+    if (sectionAddGoal) sectionAddGoal.classList.toggle('hidden', !show);
+    if (mobileAddGoalBtn) mobileAddGoalBtn.classList.toggle('hidden', !show);
+  }
+
   function switchTab(tabId: string) {
+    if (tabId === 'targets') {
+      setManualGoalFormVisibility(true);
+    }
     if (tabId === 'split') {
       void ensureBillSplitterLoaded();
     }
@@ -5385,6 +5395,26 @@ const currencyLabel = currencyLabels[locale] || 'Change Currency';
                     var cardParent = efundCard ? efundCard.closest('div') : null;
                     if (cardParent && typeof cardParent.scrollIntoView === 'function') {
                       cardParent.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                  } else if (p === '10000-savings-challenge') {
+                    setManualGoalFormVisibility(false);
+                    var existing10k = goals.findIndex(function(g) { return g.name.toLowerCase() === '$10,000 savings challenge'; });
+                    if (existing10k === -1) {
+                      goals.push({
+                        id: 'goal_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
+                        name: '$10,000 Savings Challenge',
+                        target: 10000,
+                        current: 0,
+                        initialAmount: 0,
+                        monthly: 833,
+                        contributions: []
+                      });
+                      saveGoalsStorage(goals);
+                      renderAll();
+                    }
+                    var goalsGrid10k = document.getElementById('goals-container');
+                    if (goalsGrid10k && typeof goalsGrid10k.scrollIntoView === 'function') {
+                      goalsGrid10k.scrollIntoView({ behavior: 'smooth', block: 'center' });
                     }
                   } else if (p === 'savings-challenge') {
                     var goalNameInput = document.getElementById('input-goal-name');
@@ -5609,9 +5639,16 @@ const currencyLabel = currencyLabels[locale] || 'Change Currency';
       }
 
       setTimeout(() => {
-        const el = document.getElementById('section-add-goal') || document.getElementById('tab-view-targets');
-        el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        inputGoalTarget?.focus();
+        if (templateId === '10000-savings-challenge') {
+          setManualGoalFormVisibility(false);
+          const gridEl = document.getElementById('goals-container') || document.getElementById('tab-view-targets');
+          gridEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else {
+          setManualGoalFormVisibility(true);
+          const el = document.getElementById('section-add-goal') || document.getElementById('tab-view-targets');
+          el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          inputGoalTarget?.focus();
+        }
       }, 50);
       return;
     }

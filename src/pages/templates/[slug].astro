@@ -5,6 +5,7 @@ import Footer from '../../components/Footer.astro';
 import { getCanonicalUrl } from '../../utils/canonical';
 import { TEMPLATES_DATA, type TemplateData } from '../../data/templatesData';
 import { TEMPLATE_EXAMPLES } from '../../data/templateExamples';
+import TenThousandChallengeTracker from '../../components/TenThousandChallengeTracker.astro';
 
 export function getStaticPaths() {
   return TEMPLATES_DATA.map((template) => ({
@@ -41,7 +42,7 @@ const TEMPLATE_APP_TARGETS: Record<string, string> = {
   'monthly-bill-tracker': '/?tab=tracker&preset=bill-tracker',
   '52-week-savings-challenge': '/?tab=goals&preset=savings-challenge',
   '5000-savings-challenge': '/?tab=goals&preset=savings-challenge',
-  '10000-savings-challenge': '/?tab=goals&preset=savings-challenge',
+  '10000-savings-challenge': '#browser-tracker',
   'biweekly-savings-challenge': '/?tab=goals&preset=savings-challenge'
 };
 
@@ -105,9 +106,9 @@ const RELATED_TEMPLATES_MAP: Record<string, { slug: string; title: string; desc:
   ],
   'emergency-fund-planner': [
     { slug: '5000-savings-challenge', title: '$5,000 Savings Challenge', desc: 'Fund a foundational $5,000 emergency safety cushion over 52 weeks.' },
+    { slug: '10000-savings-challenge', title: '$10,000 Savings Challenge', desc: 'Build a five-figure $10,000 emergency reserve across 52 weekly deposits.' },
     { slug: '52-week-savings-challenge', title: '52-Week Savings Challenge', desc: 'Jumpstart your starter emergency fund by saving $1,378 in one year.' },
-    { slug: 'sinking-fund-planner', title: 'Sinking Fund Planner', desc: 'Organize targeted reserves for predictable future expenses.' },
-    { slug: 'biweekly-savings-challenge', title: 'Biweekly Savings Challenge', desc: 'Automate emergency savings transfers from 26 biweekly paychecks.' }
+    { slug: 'sinking-fund-planner', title: 'Sinking Fund Planner', desc: 'Organize targeted reserves for predictable future expenses.' }
   ],
   'subscription-audit': [
     { slug: 'monthly-bill-tracker', title: 'Monthly Bill Tracker', desc: 'Centralize recurring bills, payment deadlines, and auto-debit amounts.' },
@@ -118,6 +119,7 @@ const RELATED_TEMPLATES_MAP: Record<string, { slug: string; title: string; desc:
   'sinking-fund-planner': [
     { slug: 'emergency-fund-planner', title: 'Emergency Fund Planner', desc: 'Protect your sinking funds with a baseline 3 to 6-month safety net.' },
     { slug: '5000-savings-challenge', title: '$5,000 Savings Challenge', desc: 'Channel disciplined weekly deposits into your annual sinking funds.' },
+    { slug: '10000-savings-challenge', title: '$10,000 Savings Challenge', desc: 'Target a $10,000 reserve for major annual goals and projects.' },
     { slug: '52-week-savings-challenge', title: '52-Week Savings Challenge', desc: 'Build an extra $1,378 cash cushion with progressive weekly deposits.' },
     { slug: 'monthly-bill-tracker', title: 'Monthly Bill Tracker', desc: 'Track irregular and recurring bill schedules with ease.' }
   ],
@@ -166,7 +168,7 @@ const RELATED_TEMPLATES_MAP: Record<string, { slug: string; title: string; desc:
   'biweekly-savings-challenge': [
     { slug: '52-week-savings-challenge', title: '52-Week Savings Challenge', desc: 'The classic weekly progressive ladder saving $1,378 in one year.' },
     { slug: 'paycheck-budget', title: 'Paycheck Budget Spreadsheet', desc: 'Allocate funds from each biweekly paycheck into bills, spending, and savings.' },
-    { slug: 'emergency-fund-planner', title: 'Emergency Fund Planner', desc: 'Channel your biweekly savings into a dedicated 3 to 6-month cash cushion.' },
+    { slug: '10000-savings-challenge', title: '$10,000 Savings Challenge', desc: 'Scale up to a $10,000 52-week savings target with printable & browser tracking.' },
     { slug: '5000-savings-challenge', title: '$5,000 Savings Challenge', desc: 'Step up to a $5,000 goal across structured deposit periods.' }
   ]
 };
@@ -221,6 +223,28 @@ const howToSchema = template.howToUse && template.howToUse.length > 0 ? {
     "text": `${step.title}: ${step.desc}`
   }))
 } : null;
+const isTenKChallenge = template.slug === '10000-savings-challenge';
+const tenKPreviewPath = '/images/10000-savings-challenge-2027-printable-preview.webp';
+const tenKPreviewImageSchema = isTenKChallenge ? {
+  "@context": "https://schema.org",
+  "@type": "ImageObject",
+  "url": `https://freexpensetracker.com${tenKPreviewPath}`,
+  "contentUrl": `https://freexpensetracker.com${tenKPreviewPath}`,
+  "width": 1224,
+  "height": 1584,
+  "caption": "Printable $10,000 Savings Challenge 2027 PDF with 52 weekly savings deposits.",
+  "representativeOfPage": true
+} : null;
+
+const pin1ShareUrl = 'https://www.pinterest.com/pin/create/button/?url=' +
+  encodeURIComponent('https://freexpensetracker.com/templates/10000-savings-challenge/') +
+  '&media=' + encodeURIComponent('https://freexpensetracker.com/images/pinterest-10000-savings-challenge-2027-pin-1.png') +
+  '&description=' + encodeURIComponent('$10,000 Savings Challenge 2027 — Free Printable PDF & Excel spreadsheet with 52 weekly deposits ($50–$325). Track your $10,000 savings goal free online at FreeExpenseTracker.com! #10000SavingsChallenge #SavingsChallenge2027 #FreePrintable #Budgeting');
+
+const pin2ShareUrl = 'https://www.pinterest.com/pin/create/button/?url=' +
+  encodeURIComponent('https://freexpensetracker.com/templates/10000-savings-challenge/') +
+  '&media=' + encodeURIComponent('https://freexpensetracker.com/images/pinterest-10000-savings-challenge-2027-pin-2.png') +
+  '&description=' + encodeURIComponent('Save $10,000 in 52 Weeks! Download our free 2027 Printable PDF & Excel savings tracker (Jan 4, 2027 – Jan 2, 2028) and check off every weekly deposit free in your browser. #Save10000 #52WeekSavingsChallenge #SavingsTracker');
 ---
 
 <Layout
@@ -230,7 +254,11 @@ const howToSchema = template.howToUse && template.howToUse.length > 0 ? {
   faqSchema={template.faq}
   datePublished="2026-02-15"
   dateModified="2026-11-20"
-  extraSchema={[digitalDocSchema, howToSchema].filter(Boolean)}
+  ogImage={isTenKChallenge ? tenKPreviewPath : undefined}
+  ogImageWidth={isTenKChallenge ? 1224 : undefined}
+  ogImageHeight={isTenKChallenge ? 1584 : undefined}
+  ogImageType={isTenKChallenge ? 'image/webp' : undefined}
+  extraSchema={[digitalDocSchema, howToSchema, tenKPreviewImageSchema].filter(Boolean)}
   breadcrumbs={[
     { name: 'Home', url: '/' },
     { name: 'Templates', url: '/templates/' },
@@ -397,6 +425,115 @@ const howToSchema = template.howToUse && template.howToUse.length > 0 ? {
         </a>
       </div>
     </header>
+
+    {isTenKChallenge && (
+      <>
+        {/* Printable 2027 PDF Preview */}
+        <section class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
+            <div class="space-y-1">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                <span>📄</span>
+                <span>2027 Printable PDF Preview</span>
+              </span>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 font-['Outfit',sans-serif]">
+                Preview the $10,000 Savings Challenge 2027 Printable Chart
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-600">
+                Exact 52-week deposit ladder (January 4, 2027 – January 2, 2028) included in the downloadable PDF.
+              </p>
+            </div>
+            <a
+              href="/templates/10000-Savings-Challenge-2027.pdf"
+              download="10000-Savings-Challenge-2027.pdf"
+              class="shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 transition-colors shadow-xs"
+            >
+              <span>Download Printable PDF</span>
+            </a>
+          </div>
+
+          <figure class="max-w-2xl mx-auto bg-slate-50 border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-2xs">
+            <img
+              src="/images/10000-savings-challenge-2027-printable-preview.webp"
+              width="1224"
+              height="1584"
+              alt="Printable $10,000 Savings Challenge 2027 PDF with 52 weekly savings deposits."
+              class="w-full h-auto rounded-xl border border-slate-200 bg-white"
+              loading="eager"
+              decoding="async"
+            />
+            <figcaption class="mt-2.5 text-center text-xs text-slate-500">
+              Official 2027 Printable $10,000 Savings Challenge PDF (US Letter · 52 Weekly Checkboxes · $50–$325 Deposits).
+            </figcaption>
+          </figure>
+        </section>
+
+        {/* Interactive 52-Week Browser Tracker (Phase 4) */}
+        <TenThousandChallengeTracker />
+
+        {/* Pinterest Save & Share Graphics (Phase 3) */}
+        <section class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs space-y-5">
+          <div class="space-y-1 border-b border-slate-100 pb-4">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-800 border border-rose-200">
+              <span>📌</span>
+              <span>Save to Pinterest</span>
+            </span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 font-['Outfit',sans-serif]">
+              Pin This $10,000 Savings Challenge for 2027
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600">
+              Save either 2:3 vertical graphic to your personal finance or savings challenge board so you can revisit the printable PDF and Excel sheet anytime.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 flex flex-col items-center">
+              <img
+                src="/images/pinterest-10000-savings-challenge-2027-pin-1.png"
+                width="1000"
+                height="1500"
+                alt="$10,000 Savings Challenge 2027 Free Printable PDF and Excel Pinterest Pin"
+                data-pin-url="https://freexpensetracker.com/templates/10000-savings-challenge/"
+                data-pin-description="$10,000 Savings Challenge 2027 — Free Printable PDF & Excel spreadsheet with 52 weekly deposits ($50–$325)."
+                class="w-full max-w-[260px] h-auto rounded-xl border border-slate-200 shadow-xs"
+                loading="lazy"
+                decoding="async"
+              />
+              <a
+                href={pin1ShareUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="w-full max-w-[260px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 transition-colors shadow-xs"
+              >
+                <span>Save Pin 1 to Pinterest &rarr;</span>
+              </a>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 flex flex-col items-center">
+              <img
+                src="/images/pinterest-10000-savings-challenge-2027-pin-2.png"
+                width="1000"
+                height="1500"
+                alt="Save $10,000 in 52 Weeks Free Savings Tracker Printable Pinterest Pin"
+                data-pin-url="https://freexpensetracker.com/templates/10000-savings-challenge/"
+                data-pin-description="Save $10,000 in 52 Weeks! Download our free 2027 Printable PDF & Excel savings tracker."
+                class="w-full max-w-[260px] h-auto rounded-xl border border-slate-200 shadow-xs"
+                loading="lazy"
+                decoding="async"
+              />
+              <a
+                href={pin2ShareUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="w-full max-w-[260px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 transition-colors shadow-xs"
+              >
+                <span>Save Pin 2 to Pinterest &rarr;</span>
+              </a>
+            </div>
+          </div>
+        </section>
+      </>
+    )}
 
     {/* SPECIALIZED DEEP-DIVE & INTERACTIVE CALCULATOR: Debt Snowball */}
     {template.slug === 'debt-snowball' && (

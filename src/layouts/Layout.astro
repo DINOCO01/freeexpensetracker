@@ -31,6 +31,10 @@ interface Props {
   dateModified?: string;
   extraSchema?: any[];
   noHreflang?: boolean;
+  ogImage?: string;
+  ogImageWidth?: string | number;
+  ogImageHeight?: string | number;
+  ogImageType?: string;
 }
 
 const {
@@ -49,6 +53,10 @@ const {
   dateModified = '2026-11-20',
   extraSchema = [],
   noHreflang = false,
+  ogImage,
+  ogImageWidth = '512',
+  ogImageHeight = '512',
+  ogImageType = 'image/png',
 } = Astro.props;
 
 const locale = getLocale(currentLocale);
@@ -60,7 +68,9 @@ const metaKeywords = keywords || t('meta.keywords', locale);
 
 const siteUrl = SITE_URL;
 const canonical = getCanonicalUrl(canonicalUrl || Astro.url.pathname, locale);
-const ogImageUrl = `${siteUrl}/web-app-manifest-512x512.png`;
+const ogImageUrl = ogImage
+  ? (ogImage.startsWith('http') ? ogImage : `${siteUrl}${ogImage.startsWith('/') ? '' : '/'}${ogImage}`)
+  : `${siteUrl}/web-app-manifest-512x512.png`;
 
 // Hreflang links for SEO (omitted for noindex pages or pages with noHreflang)
 const hreflangLinks = (noindex || noHreflang) ? [] : getAllHreflangLinks(Astro.url.pathname, siteUrl);
@@ -280,9 +290,9 @@ if (faqEntities.length > 0) {
     <meta property="og:title" content={metaTitle} />
     <meta property="og:description" content={metaDescription} />
     <meta property="og:image" content={ogImageUrl} />
-    <meta property="og:image:width" content="512" />
-    <meta property="og:image:height" content="512" />
-    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content={String(ogImageWidth)} />
+    <meta property="og:image:height" content={String(ogImageHeight)} />
+    <meta property="og:image:type" content={ogImageType} />
     <meta property="og:image:alt" content={metaTitle} />
     <meta property="og:locale" content={ogLocale} />
 

@@ -794,8 +794,8 @@ export const TEMPLATES_DATA: TemplateData[] = [
   {
     id: '10000-savings-challenge',
     slug: '10000-savings-challenge',
-    title: 'Free $10,000 Savings Challenge 2027 – Sheets',
-    metaDescription: 'Accumulate a $10,000 cash reserve in 52 weeks with our structured stepping plan for Excel & Sheets. Free, no sign-up, works offline.',
+    title: '$10,000 Savings Challenge 2027: Free Printable PDF & Excel',
+    metaDescription: 'Save $10,000 in 52 weeks with our free $10,000 Savings Challenge 2027 printable PDF, free Excel spreadsheet, and interactive browser tracker. No sign-up.',
     h1: 'Free $10,000 Savings Challenge',
     category: 'Savings',
     categoryIcon: '🏦',
