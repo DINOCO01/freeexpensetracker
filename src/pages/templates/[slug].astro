@@ -1,16 +1,16 @@
 ---
-import Layout from "../../layouts/Layout.astro";
-import Navbar from "../../components/Navbar.astro";
-import Footer from "../../components/Footer.astro";
-import { getCanonicalUrl } from "../../utils/canonical";
-import { TEMPLATES_DATA, type TemplateData } from "../../data/templatesData";
-import { TEMPLATE_EXAMPLES } from "../../data/templateExamples";
-import TenThousandChallengeTracker from "../../components/TenThousandChallengeTracker.astro";
+import Layout from '../../layouts/Layout.astro';
+import Navbar from '../../components/Navbar.astro';
+import Footer from '../../components/Footer.astro';
+import { getCanonicalUrl } from '../../utils/canonical';
+import { TEMPLATES_DATA, type TemplateData } from '../../data/templatesData';
+import { TEMPLATE_EXAMPLES } from '../../data/templateExamples';
+import TenThousandChallengeTracker from '../../components/TenThousandChallengeTracker.astro';
 
 export function getStaticPaths() {
   return TEMPLATES_DATA.map((template) => ({
     params: { slug: template.slug },
-    props: { template },
+    props: { template }
   }));
 }
 
@@ -24,596 +24,227 @@ const downloadUrl = `/templates/${template.fileName}`;
 const canonicalUrl = getCanonicalUrl(`/templates/${template.slug}/`);
 
 const TEMPLATE_APP_TARGETS: Record<string, string> = {
-  "paycheck-budget": "/?tab=budget&preset=paycheck",
-  "debt-snowball": "/?tab=debt&preset=snowball",
-  "debt-avalanche": "/?tab=debt&preset=avalanche",
-  "debt-to-income-calculator": "/?tab=debt&preset=dti",
-  "student-loan-planner": "/?tab=debt&preset=student-loan",
-  "auto-loan-calculator": "/?tab=debt&preset=auto-loan",
-  "mortgage-planner": "/?tab=debt&preset=mortgage",
-  "401k-retirement-planner": "/?tab=goals&preset=retirement",
-  "roth-ira-planner": "/?tab=goals&preset=roth-ira",
-  "emergency-fund-planner": "/?tab=goals&preset=emergency-fund",
-  "subscription-audit": "/?tab=tracker&preset=subscriptions",
-  "sinking-fund-planner": "/?tab=goals&preset=sinking-fund",
-  "net-worth-tracker": "/?tab=goals&preset=net-worth",
-  "financial-dashboard": "/?tab=tracker&preset=dashboard",
-  "monthly-spending-analyzer": "/?tab=tracker&preset=spending-analyzer",
-  "monthly-bill-tracker": "/?tab=tracker&preset=bill-tracker",
-  "52-week-savings-challenge": "/?tab=goals&preset=savings-challenge",
-  "5000-savings-challenge": "/?tab=goals&preset=savings-challenge",
-  "10000-savings-challenge": "#browser-tracker",
-  "biweekly-savings-challenge": "/?tab=goals&preset=savings-challenge",
+  'paycheck-budget': '/?tab=budget&preset=paycheck',
+  'debt-snowball': '/?tab=debt&preset=snowball',
+  'debt-avalanche': '/?tab=debt&preset=avalanche',
+  'debt-to-income-calculator': '/?tab=debt&preset=dti',
+  'student-loan-planner': '/?tab=debt&preset=student-loan',
+  'auto-loan-calculator': '/?tab=debt&preset=auto-loan',
+  'mortgage-planner': '/?tab=debt&preset=mortgage',
+  '401k-retirement-planner': '/?tab=goals&preset=retirement',
+  'roth-ira-planner': '/?tab=goals&preset=roth-ira',
+  'emergency-fund-planner': '/?tab=goals&preset=emergency-fund',
+  'subscription-audit': '/?tab=tracker&preset=subscriptions',
+  'sinking-fund-planner': '/?tab=goals&preset=sinking-fund',
+  'net-worth-tracker': '/?tab=goals&preset=net-worth',
+  'financial-dashboard': '/?tab=tracker&preset=dashboard',
+  'monthly-spending-analyzer': '/?tab=tracker&preset=spending-analyzer',
+  'monthly-bill-tracker': '/?tab=tracker&preset=bill-tracker',
+  '52-week-savings-challenge': '/?tab=goals&preset=savings-challenge',
+  '5000-savings-challenge': '/?tab=goals&preset=savings-challenge',
+  '10000-savings-challenge': '#browser-tracker',
+  'biweekly-savings-challenge': '/?tab=goals&preset=savings-challenge'
 };
 
-const appTargetUrl = TEMPLATE_APP_TARGETS[template.slug] || "/?tab=tracker";
+const appTargetUrl = TEMPLATE_APP_TARGETS[template.slug] || '/?tab=tracker';
 
 // Related templates mapping for internal link architecture
-const RELATED_TEMPLATES_MAP: Record<
-  string,
-  { slug: string; title: string; desc: string }[]
-> = {
-  "paycheck-budget": [
-    {
-      slug: "52-week-savings-challenge",
-      title: "52-Week Savings Challenge",
-      desc: "Automate a $1,378 annual savings goal using weekly progressive deposits.",
-    },
-    {
-      slug: "emergency-fund-planner",
-      title: "Emergency Fund Planner",
-      desc: "Build a 3 to 6-month living expense cash safety net.",
-    },
-    {
-      slug: "monthly-bill-tracker",
-      title: "Monthly Bill Tracker",
-      desc: "Track recurring monthly bills, calendar due dates, and autopay status.",
-    },
-    {
-      slug: "financial-dashboard",
-      title: "Financial Dashboard",
-      desc: "Consolidate monthly cash flow, savings rate, and net worth in one workbook.",
-    },
+const RELATED_TEMPLATES_MAP: Record<string, { slug: string; title: string; desc: string }[]> = {
+  'paycheck-budget': [
+    { slug: '52-week-savings-challenge', title: '52-Week Savings Challenge', desc: 'Automate a $1,378 annual savings goal using weekly progressive deposits.' },
+    { slug: 'emergency-fund-planner', title: 'Emergency Fund Planner', desc: 'Build a 3 to 6-month living expense cash safety net.' },
+    { slug: 'monthly-bill-tracker', title: 'Monthly Bill Tracker', desc: 'Track recurring monthly bills, calendar due dates, and autopay status.' },
+    { slug: 'financial-dashboard', title: 'Financial Dashboard', desc: 'Consolidate monthly cash flow, savings rate, and net worth in one workbook.' }
   ],
-  "debt-snowball": [
-    {
-      slug: "debt-avalanche",
-      title: "Debt Avalanche Spreadsheet",
-      desc: "Prioritize highest-interest APR debts first to save maximum total interest.",
-    },
-    {
-      slug: "debt-to-income-calculator",
-      title: "Debt-to-Income Calculator",
-      desc: "Assess your borrowing health and calculate front-end and back-end DTI.",
-    },
-    {
-      slug: "student-loan-planner",
-      title: "Student Loan Planner",
-      desc: "Model extra monthly payments and accelerated payoff schedules.",
-    },
-    {
-      slug: "paycheck-budget",
-      title: "Paycheck Budget Spreadsheet",
-      desc: "Allocate funds from each paycheck to accelerate your debt snowball.",
-    },
+  'debt-snowball': [
+    { slug: 'debt-avalanche', title: 'Debt Avalanche Spreadsheet', desc: 'Prioritize highest-interest APR debts first to save maximum total interest.' },
+    { slug: 'debt-to-income-calculator', title: 'Debt-to-Income Calculator', desc: 'Assess your borrowing health and calculate front-end and back-end DTI.' },
+    { slug: 'student-loan-planner', title: 'Student Loan Planner', desc: 'Model extra monthly payments and accelerated payoff schedules.' },
+    { slug: 'paycheck-budget', title: 'Paycheck Budget Spreadsheet', desc: 'Allocate funds from each paycheck to accelerate your debt snowball.' }
   ],
-  "debt-avalanche": [
-    {
-      slug: "debt-snowball",
-      title: "Debt Snowball Spreadsheet",
-      desc: "Knock out smallest balances first to build lasting financial momentum.",
-    },
-    {
-      slug: "debt-to-income-calculator",
-      title: "Debt-to-Income Calculator",
-      desc: "Calculate front-end and back-end DTI ratios for loan applications.",
-    },
-    {
-      slug: "student-loan-planner",
-      title: "Student Loan Planner",
-      desc: "Model extra principal contributions toward education loans.",
-    },
-    {
-      slug: "monthly-bill-tracker",
-      title: "Monthly Bill Tracker",
-      desc: "Organize debt payments and recurring bills by calendar due date.",
-    },
+  'debt-avalanche': [
+    { slug: 'debt-snowball', title: 'Debt Snowball Spreadsheet', desc: 'Knock out smallest balances first to build lasting financial momentum.' },
+    { slug: 'debt-to-income-calculator', title: 'Debt-to-Income Calculator', desc: 'Calculate front-end and back-end DTI ratios for loan applications.' },
+    { slug: 'student-loan-planner', title: 'Student Loan Planner', desc: 'Model extra principal contributions toward education loans.' },
+    { slug: 'monthly-bill-tracker', title: 'Monthly Bill Tracker', desc: 'Organize debt payments and recurring bills by calendar due date.' }
   ],
-  "debt-to-income-calculator": [
-    {
-      slug: "mortgage-planner",
-      title: "Mortgage Planner",
-      desc: "Estimate monthly P&I, property taxes, and borrowing affordability.",
-    },
-    {
-      slug: "auto-loan-calculator",
-      title: "Auto Loan Calculator",
-      desc: "Check monthly car payments and finance charges before buying.",
-    },
-    {
-      slug: "debt-snowball",
-      title: "Debt Snowball Spreadsheet",
-      desc: "Lower your DTI ratio faster by systematically eliminating debts.",
-    },
-    {
-      slug: "debt-avalanche",
-      title: "Debt Avalanche Spreadsheet",
-      desc: "Reduce high-interest debt payments to improve loan eligibility.",
-    },
+  'debt-to-income-calculator': [
+    { slug: 'mortgage-planner', title: 'Mortgage Planner', desc: 'Estimate monthly P&I, property taxes, and borrowing affordability.' },
+    { slug: 'auto-loan-calculator', title: 'Auto Loan Calculator', desc: 'Check monthly car payments and finance charges before buying.' },
+    { slug: 'debt-snowball', title: 'Debt Snowball Spreadsheet', desc: 'Lower your DTI ratio faster by systematically eliminating debts.' },
+    { slug: 'debt-avalanche', title: 'Debt Avalanche Spreadsheet', desc: 'Reduce high-interest debt payments to improve loan eligibility.' }
   ],
-  "student-loan-planner": [
-    {
-      slug: "debt-snowball",
-      title: "Debt Snowball Spreadsheet",
-      desc: "Knock out smallest balances first to build lasting financial momentum.",
-    },
-    {
-      slug: "debt-avalanche",
-      title: "Debt Avalanche Spreadsheet",
-      desc: "Attack highest-APR student loans first for maximum interest savings.",
-    },
-    {
-      slug: "debt-to-income-calculator",
-      title: "Debt-to-Income Calculator",
-      desc: "Track your total debt obligations against gross monthly earnings.",
-    },
-    {
-      slug: "paycheck-budget",
-      title: "Paycheck Budget Spreadsheet",
-      desc: "Set aside dedicated student loan payments each pay period.",
-    },
+  'student-loan-planner': [
+    { slug: 'debt-snowball', title: 'Debt Snowball Spreadsheet', desc: 'Knock out smallest balances first to build lasting financial momentum.' },
+    { slug: 'debt-avalanche', title: 'Debt Avalanche Spreadsheet', desc: 'Attack highest-APR student loans first for maximum interest savings.' },
+    { slug: 'debt-to-income-calculator', title: 'Debt-to-Income Calculator', desc: 'Track your total debt obligations against gross monthly earnings.' },
+    { slug: 'paycheck-budget', title: 'Paycheck Budget Spreadsheet', desc: 'Set aside dedicated student loan payments each pay period.' }
   ],
-  "auto-loan-calculator": [
-    {
-      slug: "debt-to-income-calculator",
-      title: "Debt-to-Income Calculator",
-      desc: "Ensure auto financing fits comfortably within lender DTI guidelines.",
-    },
-    {
-      slug: "debt-snowball",
-      title: "Debt Snowball Spreadsheet",
-      desc: "Incorporate new auto loans into an active debt repayment plan.",
-    },
-    {
-      slug: "monthly-bill-tracker",
-      title: "Monthly Bill Tracker",
-      desc: "Track auto insurance and recurring monthly car payments.",
-    },
-    {
-      slug: "sinking-fund-planner",
-      title: "Sinking Fund Planner",
-      desc: "Save in advance for down payments, repairs, and vehicle insurance.",
-    },
+  'auto-loan-calculator': [
+    { slug: 'debt-to-income-calculator', title: 'Debt-to-Income Calculator', desc: 'Ensure auto financing fits comfortably within lender DTI guidelines.' },
+    { slug: 'debt-snowball', title: 'Debt Snowball Spreadsheet', desc: 'Incorporate new auto loans into an active debt repayment plan.' },
+    { slug: 'monthly-bill-tracker', title: 'Monthly Bill Tracker', desc: 'Track auto insurance and recurring monthly car payments.' },
+    { slug: 'sinking-fund-planner', title: 'Sinking Fund Planner', desc: 'Save in advance for down payments, repairs, and vehicle insurance.' }
   ],
-  "mortgage-planner": [
-    {
-      slug: "debt-to-income-calculator",
-      title: "Debt-to-Income Calculator",
-      desc: "Verify front-end and back-end DTI ratios before applying for a mortgage.",
-    },
-    {
-      slug: "net-worth-tracker",
-      title: "Net Worth Tracker",
-      desc: "Track home equity and amortization growth against total assets.",
-    },
-    {
-      slug: "sinking-fund-planner",
-      title: "Sinking Fund Planner",
-      desc: "Set aside monthly cash for property taxes and home maintenance.",
-    },
-    {
-      slug: "monthly-bill-tracker",
-      title: "Monthly Bill Tracker",
-      desc: "Manage mortgage escrow, utility bills, and insurance due dates.",
-    },
+  'mortgage-planner': [
+    { slug: 'debt-to-income-calculator', title: 'Debt-to-Income Calculator', desc: 'Verify front-end and back-end DTI ratios before applying for a mortgage.' },
+    { slug: 'net-worth-tracker', title: 'Net Worth Tracker', desc: 'Track home equity and amortization growth against total assets.' },
+    { slug: 'sinking-fund-planner', title: 'Sinking Fund Planner', desc: 'Set aside monthly cash for property taxes and home maintenance.' },
+    { slug: 'monthly-bill-tracker', title: 'Monthly Bill Tracker', desc: 'Manage mortgage escrow, utility bills, and insurance due dates.' }
   ],
-  "401k-retirement-planner": [
-    {
-      slug: "roth-ira-planner",
-      title: "Roth IRA Growth Planner",
-      desc: "Forecast tax-free compound returns alongside employer 401(k) accounts.",
-    },
-    {
-      slug: "net-worth-tracker",
-      title: "Net Worth Tracker",
-      desc: "Track overall retirement investment growth across all assets.",
-    },
-    {
-      slug: "emergency-fund-planner",
-      title: "Emergency Fund Planner",
-      desc: "Maintain an emergency cash cushion so retirement funds remain untouched.",
-    },
-    {
-      slug: "financial-dashboard",
-      title: "Financial Dashboard",
-      desc: "Monitor your monthly savings rate and cash flow surplus in one view.",
-    },
+  '401k-retirement-planner': [
+    { slug: 'roth-ira-planner', title: 'Roth IRA Growth Planner', desc: 'Forecast tax-free compound returns alongside employer 401(k) accounts.' },
+    { slug: 'net-worth-tracker', title: 'Net Worth Tracker', desc: 'Track overall retirement investment growth across all assets.' },
+    { slug: 'emergency-fund-planner', title: 'Emergency Fund Planner', desc: 'Maintain an emergency cash cushion so retirement funds remain untouched.' },
+    { slug: 'financial-dashboard', title: 'Financial Dashboard', desc: 'Monitor your monthly savings rate and cash flow surplus in one view.' }
   ],
-  "roth-ira-planner": [
-    {
-      slug: "401k-retirement-planner",
-      title: "401(k) Retirement Planner",
-      desc: "Simulate company match and pre-tax growth alongside your Roth IRA.",
-    },
-    {
-      slug: "net-worth-tracker",
-      title: "Net Worth Tracker",
-      desc: "Watch tax-free investment growth boost your long-term net worth.",
-    },
-    {
-      slug: "emergency-fund-planner",
-      title: "Emergency Fund Planner",
-      desc: "Protect investments with a 3 to 6-month liquid cash reserve.",
-    },
-    {
-      slug: "financial-dashboard",
-      title: "Financial Dashboard",
-      desc: "Optimize your monthly savings rate to max out annual contributions.",
-    },
+  'roth-ira-planner': [
+    { slug: '401k-retirement-planner', title: '401(k) Retirement Planner', desc: 'Simulate company match and pre-tax growth alongside your Roth IRA.' },
+    { slug: 'net-worth-tracker', title: 'Net Worth Tracker', desc: 'Watch tax-free investment growth boost your long-term net worth.' },
+    { slug: 'emergency-fund-planner', title: 'Emergency Fund Planner', desc: 'Protect investments with a 3 to 6-month liquid cash reserve.' },
+    { slug: 'financial-dashboard', title: 'Financial Dashboard', desc: 'Optimize your monthly savings rate to max out annual contributions.' }
   ],
-  "emergency-fund-planner": [
-    {
-      slug: "5000-savings-challenge",
-      title: "$5,000 Savings Challenge",
-      desc: "Fund a foundational $5,000 emergency safety cushion over 52 weeks.",
-    },
-    {
-      slug: "10000-savings-challenge",
-      title: "$10,000 Savings Challenge",
-      desc: "Build a five-figure $10,000 emergency reserve across 52 weekly deposits.",
-    },
-    {
-      slug: "52-week-savings-challenge",
-      title: "52-Week Savings Challenge",
-      desc: "Jumpstart your starter emergency fund by saving $1,378 in one year.",
-    },
-    {
-      slug: "sinking-fund-planner",
-      title: "Sinking Fund Planner",
-      desc: "Organize targeted reserves for predictable future expenses.",
-    },
+  'emergency-fund-planner': [
+    { slug: '5000-savings-challenge', title: '$5,000 Savings Challenge', desc: 'Fund a foundational $5,000 emergency safety cushion over 52 weeks.' },
+    { slug: '10000-savings-challenge', title: '$10,000 Savings Challenge', desc: 'Build a five-figure $10,000 emergency reserve across 52 weekly deposits.' },
+    { slug: '52-week-savings-challenge', title: '52-Week Savings Challenge', desc: 'Jumpstart your starter emergency fund by saving $1,378 in one year.' },
+    { slug: 'sinking-fund-planner', title: 'Sinking Fund Planner', desc: 'Organize targeted reserves for predictable future expenses.' }
   ],
-  "subscription-audit": [
-    {
-      slug: "monthly-bill-tracker",
-      title: "Monthly Bill Tracker",
-      desc: "Centralize recurring bills, payment deadlines, and auto-debit amounts.",
-    },
-    {
-      slug: "paycheck-budget",
-      title: "Paycheck Budget Spreadsheet",
-      desc: "Plan every dollar per pay cycle with take-home pay and fixed bills.",
-    },
-    {
-      slug: "monthly-spending-analyzer",
-      title: "Monthly Spending Analyzer",
-      desc: "Review historical spending categories and identify cost leaks.",
-    },
-    {
-      slug: "financial-dashboard",
-      title: "Financial Dashboard",
-      desc: "Reinvest subscription savings directly into positive monthly cash flow.",
-    },
+  'subscription-audit': [
+    { slug: 'monthly-bill-tracker', title: 'Monthly Bill Tracker', desc: 'Centralize recurring bills, payment deadlines, and auto-debit amounts.' },
+    { slug: 'paycheck-budget', title: 'Paycheck Budget Spreadsheet', desc: 'Plan every dollar per pay cycle with take-home pay and fixed bills.' },
+    { slug: 'monthly-spending-analyzer', title: 'Monthly Spending Analyzer', desc: 'Review historical spending categories and identify cost leaks.' },
+    { slug: 'financial-dashboard', title: 'Financial Dashboard', desc: 'Reinvest subscription savings directly into positive monthly cash flow.' }
   ],
-  "sinking-fund-planner": [
-    {
-      slug: "emergency-fund-planner",
-      title: "Emergency Fund Planner",
-      desc: "Protect your sinking funds with a baseline 3 to 6-month safety net.",
-    },
-    {
-      slug: "5000-savings-challenge",
-      title: "$5,000 Savings Challenge",
-      desc: "Channel disciplined weekly deposits into your annual sinking funds.",
-    },
-    {
-      slug: "10000-savings-challenge",
-      title: "$10,000 Savings Challenge",
-      desc: "Target a $10,000 reserve for major annual goals and projects.",
-    },
-    {
-      slug: "52-week-savings-challenge",
-      title: "52-Week Savings Challenge",
-      desc: "Build an extra $1,378 cash cushion with progressive weekly deposits.",
-    },
-    {
-      slug: "monthly-bill-tracker",
-      title: "Monthly Bill Tracker",
-      desc: "Track irregular and recurring bill schedules with ease.",
-    },
+  'sinking-fund-planner': [
+    { slug: 'emergency-fund-planner', title: 'Emergency Fund Planner', desc: 'Protect your sinking funds with a baseline 3 to 6-month safety net.' },
+    { slug: '5000-savings-challenge', title: '$5,000 Savings Challenge', desc: 'Channel disciplined weekly deposits into your annual sinking funds.' },
+    { slug: '10000-savings-challenge', title: '$10,000 Savings Challenge', desc: 'Target a $10,000 reserve for major annual goals and projects.' },
+    { slug: '52-week-savings-challenge', title: '52-Week Savings Challenge', desc: 'Build an extra $1,378 cash cushion with progressive weekly deposits.' },
+    { slug: 'monthly-bill-tracker', title: 'Monthly Bill Tracker', desc: 'Track irregular and recurring bill schedules with ease.' }
   ],
-  "net-worth-tracker": [
-    {
-      slug: "financial-dashboard",
-      title: "Financial Dashboard",
-      desc: "Track daily transactions, cash flow surplus, and savings rates.",
-    },
-    {
-      slug: "401k-retirement-planner",
-      title: "401(k) Retirement Planner",
-      desc: "Forecast long-term growth of company retirement assets.",
-    },
-    {
-      slug: "roth-ira-planner",
-      title: "Roth IRA Growth Planner",
-      desc: "Simulate tax-free compound interest over multi-decade horizons.",
-    },
-    {
-      slug: "debt-snowball",
-      title: "Debt Snowball Spreadsheet",
-      desc: "Accelerate net worth growth by systematically eliminating liabilities.",
-    },
+  'net-worth-tracker': [
+    { slug: 'financial-dashboard', title: 'Financial Dashboard', desc: 'Track daily transactions, cash flow surplus, and savings rates.' },
+    { slug: '401k-retirement-planner', title: '401(k) Retirement Planner', desc: 'Forecast long-term growth of company retirement assets.' },
+    { slug: 'roth-ira-planner', title: 'Roth IRA Growth Planner', desc: 'Simulate tax-free compound interest over multi-decade horizons.' },
+    { slug: 'debt-snowball', title: 'Debt Snowball Spreadsheet', desc: 'Accelerate net worth growth by systematically eliminating liabilities.' }
   ],
-  "financial-dashboard": [
-    {
-      slug: "monthly-spending-analyzer",
-      title: "Monthly Spending Analyzer",
-      desc: "Break down categorized spending trends feeding your dashboard.",
-    },
-    {
-      slug: "paycheck-budget",
-      title: "Paycheck Budget Spreadsheet",
-      desc: "Assign every dollar from net take-home pay to expenses and savings.",
-    },
-    {
-      slug: "net-worth-tracker",
-      title: "Net Worth Tracker",
-      desc: "Convert monthly cash flow surplus into long-term net worth growth.",
-    },
-    {
-      slug: "monthly-bill-tracker",
-      title: "Monthly Bill Tracker",
-      desc: "Manage recurring payment obligations and avoid missed bill dates.",
-    },
+  'financial-dashboard': [
+    { slug: 'monthly-spending-analyzer', title: 'Monthly Spending Analyzer', desc: 'Break down categorized spending trends feeding your dashboard.' },
+    { slug: 'paycheck-budget', title: 'Paycheck Budget Spreadsheet', desc: 'Assign every dollar from net take-home pay to expenses and savings.' },
+    { slug: 'net-worth-tracker', title: 'Net Worth Tracker', desc: 'Convert monthly cash flow surplus into long-term net worth growth.' },
+    { slug: 'monthly-bill-tracker', title: 'Monthly Bill Tracker', desc: 'Manage recurring payment obligations and avoid missed bill dates.' }
   ],
-  "monthly-spending-analyzer": [
-    {
-      slug: "financial-dashboard",
-      title: "Financial Dashboard",
-      desc: "Consolidate monthly cash flow, savings rate, and net worth.",
-    },
-    {
-      slug: "subscription-audit",
-      title: "Subscription Audit Sheet",
-      desc: "Audit recurring subscriptions and cancel unused memberships.",
-    },
-    {
-      slug: "paycheck-budget",
-      title: "Paycheck Budget Spreadsheet",
-      desc: "Allocate funds per pay cycle based on analyzed spending history.",
-    },
-    {
-      slug: "monthly-bill-tracker",
-      title: "Monthly Bill Tracker",
-      desc: "Track regular fixed bills alongside analyzed variable spending.",
-    },
+  'monthly-spending-analyzer': [
+    { slug: 'financial-dashboard', title: 'Financial Dashboard', desc: 'Consolidate monthly cash flow, savings rate, and net worth.' },
+    { slug: 'subscription-audit', title: 'Subscription Audit Sheet', desc: 'Audit recurring subscriptions and cancel unused memberships.' },
+    { slug: 'paycheck-budget', title: 'Paycheck Budget Spreadsheet', desc: 'Allocate funds per pay cycle based on analyzed spending history.' },
+    { slug: 'monthly-bill-tracker', title: 'Monthly Bill Tracker', desc: 'Track regular fixed bills alongside analyzed variable spending.' }
   ],
-  "monthly-bill-tracker": [
-    {
-      slug: "paycheck-budget",
-      title: "Paycheck Budget Spreadsheet",
-      desc: "Allocate net income per paycheck deposit before spending occurs.",
-    },
-    {
-      slug: "subscription-audit",
-      title: "Subscription Audit Worksheet",
-      desc: "Audit recurring digital subscriptions, streaming services, and bills.",
-    },
-    {
-      slug: "monthly-spending-analyzer",
-      title: "Monthly Spending Analyzer",
-      desc: "Categorize spending by merchant and detect budget leaks.",
-    },
-    {
-      slug: "sinking-fund-planner",
-      title: "Sinking Fund Planner",
-      desc: "Set aside monthly installments for large semi-annual or annual bills.",
-    },
+  'monthly-bill-tracker': [
+    { slug: 'paycheck-budget', title: 'Paycheck Budget Spreadsheet', desc: 'Allocate net income per paycheck deposit before spending occurs.' },
+    { slug: 'subscription-audit', title: 'Subscription Audit Worksheet', desc: 'Audit recurring digital subscriptions, streaming services, and bills.' },
+    { slug: 'monthly-spending-analyzer', title: 'Monthly Spending Analyzer', desc: 'Categorize spending by merchant and detect budget leaks.' },
+    { slug: 'sinking-fund-planner', title: 'Sinking Fund Planner', desc: 'Set aside monthly installments for large semi-annual or annual bills.' }
   ],
-  "52-week-savings-challenge": [
-    {
-      slug: "5000-savings-challenge",
-      title: "$5,000 Savings Challenge",
-      desc: "Step up to a $5,000 cash cushion with graduated weekly deposits.",
-    },
-    {
-      slug: "10000-savings-challenge",
-      title: "$10,000 Savings Challenge",
-      desc: "Target five-figure cash security with our ambitious annual challenge.",
-    },
-    {
-      slug: "biweekly-savings-challenge",
-      title: "Biweekly Savings Challenge",
-      desc: "Align your savings deposits with your 26 biweekly paychecks.",
-    },
-    {
-      slug: "emergency-fund-planner",
-      title: "Emergency Fund Planner",
-      desc: "Channel your challenge savings into a 3 to 6-month safety buffer.",
-    },
+  '52-week-savings-challenge': [
+    { slug: '5000-savings-challenge', title: '$5,000 Savings Challenge', desc: 'Step up to a $5,000 cash cushion with graduated weekly deposits.' },
+    { slug: '10000-savings-challenge', title: '$10,000 Savings Challenge', desc: 'Target five-figure cash security with our ambitious annual challenge.' },
+    { slug: 'biweekly-savings-challenge', title: 'Biweekly Savings Challenge', desc: 'Align your savings deposits with your 26 biweekly paychecks.' },
+    { slug: 'emergency-fund-planner', title: 'Emergency Fund Planner', desc: 'Channel your challenge savings into a 3 to 6-month safety buffer.' }
   ],
-  "5000-savings-challenge": [
-    {
-      slug: "52-week-savings-challenge",
-      title: "52-Week Savings Challenge",
-      desc: "Build foundational savings discipline saving $1,378 in one year.",
-    },
-    {
-      slug: "10000-savings-challenge",
-      title: "$10,000 Savings Challenge",
-      desc: "Step up to five-figure cash security with our ambitious annual challenge.",
-    },
-    {
-      slug: "emergency-fund-planner",
-      title: "Emergency Fund Planner",
-      desc: "Calculate and fund your essential 3 to 6-month safety net.",
-    },
-    {
-      slug: "biweekly-savings-challenge",
-      title: "Biweekly Savings Challenge",
-      desc: "Match savings contributions directly to your biweekly pay cycle.",
-    },
+  '5000-savings-challenge': [
+    { slug: '52-week-savings-challenge', title: '52-Week Savings Challenge', desc: 'Build foundational savings discipline saving $1,378 in one year.' },
+    { slug: '10000-savings-challenge', title: '$10,000 Savings Challenge', desc: 'Step up to five-figure cash security with our ambitious annual challenge.' },
+    { slug: 'emergency-fund-planner', title: 'Emergency Fund Planner', desc: 'Calculate and fund your essential 3 to 6-month safety net.' },
+    { slug: 'biweekly-savings-challenge', title: 'Biweekly Savings Challenge', desc: 'Match savings contributions directly to your biweekly pay cycle.' }
   ],
-  "10000-savings-challenge": [
-    {
-      slug: "5000-savings-challenge",
-      title: "$5,000 Savings Challenge",
-      desc: "Achieve a realistic $5,000 milestone with gradual weekly contributions.",
-    },
-    {
-      slug: "52-week-savings-challenge",
-      title: "52-Week Savings Challenge",
-      desc: "Start small with the classic progressive ladder saving $1,378.",
-    },
-    {
-      slug: "sinking-fund-planner",
-      title: "Sinking Fund Planner",
-      desc: "Ring-fence large annual goals, holiday gifts, and property taxes.",
-    },
-    {
-      slug: "net-worth-tracker",
-      title: "Net Worth Tracker",
-      desc: "Watch your $10,000 cash reserve elevate your overall net worth.",
-    },
+  '10000-savings-challenge': [
+    { slug: '5000-savings-challenge', title: '$5,000 Savings Challenge', desc: 'Achieve a realistic $5,000 milestone with gradual weekly contributions.' },
+    { slug: '52-week-savings-challenge', title: '52-Week Savings Challenge', desc: 'Start small with the classic progressive ladder saving $1,378.' },
+    { slug: 'sinking-fund-planner', title: 'Sinking Fund Planner', desc: 'Ring-fence large annual goals, holiday gifts, and property taxes.' },
+    { slug: 'net-worth-tracker', title: 'Net Worth Tracker', desc: 'Watch your $10,000 cash reserve elevate your overall net worth.' }
   ],
-  "biweekly-savings-challenge": [
-    {
-      slug: "52-week-savings-challenge",
-      title: "52-Week Savings Challenge",
-      desc: "The classic weekly progressive ladder saving $1,378 in one year.",
-    },
-    {
-      slug: "paycheck-budget",
-      title: "Paycheck Budget Spreadsheet",
-      desc: "Allocate funds from each biweekly paycheck into bills, spending, and savings.",
-    },
-    {
-      slug: "10000-savings-challenge",
-      title: "$10,000 Savings Challenge",
-      desc: "Scale up to a $10,000 52-week savings target with printable & browser tracking.",
-    },
-    {
-      slug: "5000-savings-challenge",
-      title: "$5,000 Savings Challenge",
-      desc: "Step up to a $5,000 goal across structured deposit periods.",
-    },
-  ],
+  'biweekly-savings-challenge': [
+    { slug: '52-week-savings-challenge', title: '52-Week Savings Challenge', desc: 'The classic weekly progressive ladder saving $1,378 in one year.' },
+    { slug: 'paycheck-budget', title: 'Paycheck Budget Spreadsheet', desc: 'Allocate funds from each biweekly paycheck into bills, spending, and savings.' },
+    { slug: '10000-savings-challenge', title: '$10,000 Savings Challenge', desc: 'Scale up to a $10,000 52-week savings target with printable & browser tracking.' },
+    { slug: '5000-savings-challenge', title: '$5,000 Savings Challenge', desc: 'Step up to a $5,000 goal across structured deposit periods.' }
+  ]
 };
 
 const relatedTemplates = RELATED_TEMPLATES_MAP[template.slug] || [
-  {
-    slug: "paycheck-budget",
-    title: "Paycheck Budget Spreadsheet",
-    desc: "Plan every dollar per pay cycle with take-home pay and fixed bills.",
-  },
-  {
-    slug: "monthly-bill-tracker",
-    title: "Monthly Bill Tracker",
-    desc: "Centralize recurring bills, due dates, and autopay tracking.",
-  },
-  {
-    slug: "debt-snowball",
-    title: "Debt Snowball Spreadsheet",
-    desc: "Eliminate consumer debt with behavioral momentum.",
-  },
-  {
-    slug: "financial-dashboard",
-    title: "Financial Dashboard",
-    desc: "Consolidate monthly cash flow, savings rate, and net worth.",
-  },
+  { slug: 'paycheck-budget', title: 'Paycheck Budget Spreadsheet', desc: 'Plan every dollar per pay cycle with take-home pay and fixed bills.' },
+  { slug: 'monthly-bill-tracker', title: 'Monthly Bill Tracker', desc: 'Centralize recurring bills, due dates, and autopay tracking.' },
+  { slug: 'debt-snowball', title: 'Debt Snowball Spreadsheet', desc: 'Eliminate consumer debt with behavioral momentum.' },
+  { slug: 'financial-dashboard', title: 'Financial Dashboard', desc: 'Consolidate monthly cash flow, savings rate, and net worth.' }
 ];
 
 const digitalDocSchema = {
   "@context": "https://schema.org",
   "@type": ["DigitalDocument", "SoftwareApplication"],
-  name: template.h1,
-  description: template.metaDescription,
-  url: canonicalUrl,
-  downloadUrl: `https://freexpensetracker.com${downloadUrl}`,
-  fileFormat:
-    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-  applicationCategory: "FinanceApplication",
-  operatingSystem: "All",
-  offers: {
+  "name": template.h1,
+  "description": template.metaDescription,
+  "url": canonicalUrl,
+  "downloadUrl": `https://freexpensetracker.com${downloadUrl}`,
+  "fileFormat": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "All",
+  "offers": {
     "@type": "Offer",
-    price: "0",
-    priceCurrency: "USD",
+    "price": "0",
+    "priceCurrency": "USD"
   },
-  author: {
+  "author": {
     "@type": "Person",
     "@id": "https://freexpensetracker.com/about/#person",
-    name: "Prince Upadhyay",
-    url: "https://freexpensetracker.com/about/",
+    "name": "Prince Upadhyay",
+    "url": "https://freexpensetracker.com/about/"
   },
-  publisher: {
+  "publisher": {
     "@type": "Person",
     "@id": "https://freexpensetracker.com/about/#person",
-    name: "Prince Upadhyay",
-    url: "https://freexpensetracker.com/about/",
+    "name": "Prince Upadhyay",
+    "url": "https://freexpensetracker.com/about/"
   },
-  datePublished: "2026-02-15",
-  dateModified: "2026-11-20",
+  "datePublished": "2026-02-15",
+  "dateModified": "2026-11-20"
 };
 
-const howToSchema =
-  template.howToUse && template.howToUse.length > 0
-    ? {
-        "@context": "https://schema.org",
-        "@type": "HowTo",
-        name: `How to Use the ${template.h1}`,
-        description: `Step-by-step instructions on setting up and using the ${template.h1} for Excel and Google Sheets.`,
-        step: template.howToUse.map((step, idx) => ({
-          "@type": "HowToStep",
-          position: idx + 1,
-          name: step.step,
-          text: `${step.title}: ${step.desc}`,
-        })),
-      }
-    : null;
-const isTenKChallenge = template.slug === "10000-savings-challenge";
-const tenKPreviewPath =
-  "/images/10000-savings-challenge-2027-printable-preview.webp";
-const tenKPreviewImageSchema = isTenKChallenge
-  ? {
-      "@context": "https://schema.org",
-      "@type": "ImageObject",
-      url: `https://freexpensetracker.com${tenKPreviewPath}`,
-      contentUrl: `https://freexpensetracker.com${tenKPreviewPath}`,
-      width: 1224,
-      height: 1584,
-      caption:
-        "Printable $10,000 Savings Challenge 2027 PDF with 52 weekly savings deposits.",
-      representativeOfPage: true,
-    }
-  : null;
+const howToSchema = template.howToUse && template.howToUse.length > 0 ? {
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  "name": `How to Use the ${template.h1}`,
+  "description": `Step-by-step instructions on setting up and using the ${template.h1} for Excel and Google Sheets.`,
+  "step": template.howToUse.map((step, idx) => ({
+    "@type": "HowToStep",
+    "position": idx + 1,
+    "name": step.step,
+    "text": `${step.title}: ${step.desc}`
+  }))
+} : null;
+const isTenKChallenge = template.slug === '10000-savings-challenge';
+const tenKPreviewPath = '/images/10000-savings-challenge-2027-printable-preview.webp';
+const tenKPreviewImageSchema = isTenKChallenge ? {
+  "@context": "https://schema.org",
+  "@type": "ImageObject",
+  "url": `https://freexpensetracker.com${tenKPreviewPath}`,
+  "contentUrl": `https://freexpensetracker.com${tenKPreviewPath}`,
+  "width": 1224,
+  "height": 1584,
+  "caption": "Printable $10,000 Savings Challenge 2027 PDF with 52 weekly savings deposits.",
+  "representativeOfPage": true
+} : null;
 
-const pin1ShareUrl =
-  "https://www.pinterest.com/pin/create/button/?url=" +
-  encodeURIComponent(
-    "https://freexpensetracker.com/templates/10000-savings-challenge/",
-  ) +
-  "&media=" +
-  encodeURIComponent(
-    "https://freexpensetracker.com/images/pinterest-10000-savings-challenge-2027-pin-1.png",
-  ) +
-  "&description=" +
-  encodeURIComponent(
-    "$10,000 Savings Challenge 2027 — Free Printable PDF & Excel spreadsheet with 52 weekly deposits ($50–$325). Track your $10,000 savings goal free online at FreeExpenseTracker.com! #10000SavingsChallenge #SavingsChallenge2027 #FreePrintable #Budgeting",
-  );
+const pin1ShareUrl = 'https://www.pinterest.com/pin/create/button/?url=' +
+  encodeURIComponent('https://freexpensetracker.com/templates/10000-savings-challenge/') +
+  '&media=' + encodeURIComponent('https://freexpensetracker.com/images/pinterest-10000-savings-challenge-2027-pin-1.png') +
+  '&description=' + encodeURIComponent('$10,000 Savings Challenge 2027 — Free Printable PDF & Excel spreadsheet with 52 weekly deposits ($50–$325). Track your $10,000 savings goal free online at FreeExpenseTracker.com! #10000SavingsChallenge #SavingsChallenge2027 #FreePrintable #Budgeting');
 
-const pin2ShareUrl =
-  "https://www.pinterest.com/pin/create/button/?url=" +
-  encodeURIComponent(
-    "https://freexpensetracker.com/templates/10000-savings-challenge/",
-  ) +
-  "&media=" +
-  encodeURIComponent(
-    "https://freexpensetracker.com/images/pinterest-10000-savings-challenge-2027-pin-2.png",
-  ) +
-  "&description=" +
-  encodeURIComponent(
-    "Save $10,000 in 52 Weeks! Download our free 2027 Printable PDF & Excel savings tracker (Jan 4, 2027 – Jan 2, 2028) and check off every weekly deposit free in your browser. #Save10000 #52WeekSavingsChallenge #SavingsTracker",
-  );
+const pin2ShareUrl = 'https://www.pinterest.com/pin/create/button/?url=' +
+  encodeURIComponent('https://freexpensetracker.com/templates/10000-savings-challenge/') +
+  '&media=' + encodeURIComponent('https://freexpensetracker.com/images/pinterest-10000-savings-challenge-2027-pin-2.png') +
+  '&description=' + encodeURIComponent('Save $10,000 in 52 Weeks! Download our free 2027 Printable PDF & Excel savings tracker (Jan 4, 2027 – Jan 2, 2028) and check off every weekly deposit free in your browser. #Save10000 #52WeekSavingsChallenge #SavingsTracker');
 ---
 
 <Layout
@@ -626,41 +257,24 @@ const pin2ShareUrl =
   ogImage={isTenKChallenge ? tenKPreviewPath : undefined}
   ogImageWidth={isTenKChallenge ? 1224 : undefined}
   ogImageHeight={isTenKChallenge ? 1584 : undefined}
-  ogImageType={isTenKChallenge ? "image/webp" : undefined}
-  extraSchema={[digitalDocSchema, howToSchema, tenKPreviewImageSchema].filter(
-    Boolean,
-  )}
+  ogImageType={isTenKChallenge ? 'image/webp' : undefined}
+  extraSchema={[digitalDocSchema, howToSchema, tenKPreviewImageSchema].filter(Boolean)}
   breadcrumbs={[
-    { name: "Home", url: "/" },
-    { name: "Templates", url: "/templates/" },
-    {
-      name:
-        template.slug === "52-week-savings-challenge"
-          ? "52-Week Savings Challenge"
-          : template.h1,
-      url: `/templates/${template.slug}/`,
-    },
+    { name: 'Home', url: '/' },
+    { name: 'Templates', url: '/templates/' },
+    { name: template.slug === '52-week-savings-challenge' ? '52-Week Savings Challenge' : template.h1, url: `/templates/${template.slug}/` }
   ]}
 >
   <Navbar />
 
   <main class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-10">
     <!-- Breadcrumb Navigation -->
-    <nav
-      class="flex items-center gap-2 text-xs text-slate-500 font-medium"
-      aria-label="Breadcrumb"
-    >
-      <a href="/" class="hover:text-emerald-700 transition-colors">
-        Home
-      </a>
+    <nav class="flex items-center gap-2 text-xs text-slate-500 font-medium" aria-label="Breadcrumb">
+      <a href="/" class="hover:text-emerald-700 transition-colors">Home</a>
       <span>/</span>
-      <a href="/templates/" class="hover:text-emerald-700 transition-colors">
-        Templates
-      </a>
+      <a href="/templates/" class="hover:text-emerald-700 transition-colors">Templates</a>
       <span>/</span>
-      <span class="text-slate-900 font-semibold" aria-current="page">
-        {template.h1}
-      </span>
+      <span class="text-slate-900 font-semibold" aria-current="page">{template.h1}</span>
     </nav>
 
     <!-- Hero Header -->
@@ -685,23 +299,13 @@ const pin2ShareUrl =
       </h1>
 
       <div class="flex items-center gap-2 text-xs text-slate-500 font-medium">
-        <span>
-          Built by{" "}
-          <a
-            href="/about/"
-            class="text-emerald-700 hover:underline font-semibold"
-          >
-            Prince Upadhyay
-          </a>
-        </span>
+        <span>Built by <a href="/about/" class="text-emerald-700 hover:underline font-semibold">Prince Upadhyay</a></span>
         <span>·</span>
         <span>Updated November 20, 2026</span>
       </div>
 
       <p class="text-xs sm:text-sm text-slate-700 bg-emerald-50/60 border border-emerald-200/80 rounded-xl p-3 sm:p-4 leading-relaxed font-normal">
-        {template.purpose} Available for instant offline download (Excel{" "}
-        <code class="font-mono text-xs">.xlsx</code> &amp; Google Sheets
-        compatible) with zero account registration, supported by Google AdSense.
+        {template.purpose} Available for instant offline download (Excel <code class="font-mono text-xs">.xlsx</code> &amp; Google Sheets compatible) with zero account registration, supported by Google AdSense.
       </p>
 
       <p class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-3xl">
@@ -740,28 +344,12 @@ const pin2ShareUrl =
           class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-white bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] transition-all shadow-md shadow-emerald-700/15 cursor-pointer"
           aria-label={`Download ${template.fileName}`}
         >
-          <svg
-            class="w-4 h-4"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
-            />
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
           </svg>
-          <span>
-            {template.slug === "52-week-savings-challenge"
-              ? "Download the 52-Week Savings Challenge (Excel)"
-              : template.slug === "paycheck-budget"
-                ? "Download Excel Template"
-                : "Download Free Template (.xlsx)"}
-          </span>
+          <span>{template.slug === '52-week-savings-challenge' ? 'Download the 52-Week Savings Challenge (Excel)' : template.slug === 'paycheck-budget' ? 'Download Excel Template' : 'Download Free Template (.xlsx)'}</span>
         </a>
-        {template.slug === "paycheck-budget" && (
+        {template.slug === 'paycheck-budget' && (
           <>
             <a
               href="https://docs.google.com/spreadsheets/d/1RljUtyWrxdbhT91qLe5OjX5y9J_Oq6fu1SAkkIQ_EGs/copy"
@@ -771,18 +359,8 @@ const pin2ShareUrl =
               class="btn-open-google-sheets inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-white bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] transition-all shadow-md shadow-emerald-700/15 cursor-pointer"
               aria-label="Make a Google Sheets Copy of the Paycheck Budget Template"
             >
-              <svg
-                class="w-4 h-4 shrink-0"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-                />
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
               </svg>
               <span>Make a Google Sheets Copy ↗</span>
             </a>
@@ -792,24 +370,14 @@ const pin2ShareUrl =
               class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-slate-900 bg-white hover:bg-slate-50 active:scale-[0.98] transition-all border border-slate-300 shadow-xs cursor-pointer"
               aria-label="Download Paycheck Budget 2027 Printable A4 PDF"
             >
-              <svg
-                class="w-4 h-4 shrink-0"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                />
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
               <span>Download Printable PDF</span>
             </a>
           </>
         )}
-        {template.slug === "52-week-savings-challenge" && (
+        {template.slug === '52-week-savings-challenge' && (
           <a
             href="https://docs.google.com/spreadsheets/d/1gLrhOpKjfZ_LdZj9Q2vvPlUCYCHIUQLFNscQGmXHf9w/copy"
             target="_blank"
@@ -818,110 +386,60 @@ const pin2ShareUrl =
             class="btn-open-google-sheets inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-white bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] transition-all shadow-md shadow-emerald-700/15 cursor-pointer"
             aria-label="Open 52-Week Savings Challenge in Google Sheets"
           >
-            <svg
-              class="w-4 h-4 shrink-0"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-              />
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
             </svg>
             <span>Open Google Sheets ↗</span>
           </a>
         )}
-        {template.slug === "52-week-savings-challenge" && (
+        {template.slug === '52-week-savings-challenge' && (
           <a
             href="/templates/52-Week-Savings-Challenge-2027.pdf"
             download="52-Week-Savings-Challenge-2027.pdf"
             class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-slate-900 bg-white hover:bg-slate-50 active:scale-[0.98] transition-all border border-slate-300 shadow-xs cursor-pointer"
             aria-label="Download 52-Week Savings Challenge 2027 Printable PDF"
           >
-            <svg
-              class="w-4 h-4 shrink-0"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-              />
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
             <span>Download Printable PDF</span>
           </a>
         )}
-        {template.slug === "5000-savings-challenge" && (
+        {template.slug === '5000-savings-challenge' && (
           <a
             href="/templates/5000-Savings-Challenge-2027.pdf"
             download="5000-Savings-Challenge-2027.pdf"
             class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-slate-900 bg-white hover:bg-slate-50 active:scale-[0.98] transition-all border border-slate-300 shadow-xs cursor-pointer"
             aria-label="Download $5,000 Savings Challenge 2027 Printable PDF"
           >
-            <svg
-              class="w-4 h-4 shrink-0"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-              />
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
             <span>Download Printable PDF</span>
           </a>
         )}
-        {template.slug === "10000-savings-challenge" && (
+        {template.slug === '10000-savings-challenge' && (
           <a
             href="/templates/10000-Savings-Challenge-2027.pdf"
             download="10000-Savings-Challenge-2027.pdf"
             class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-slate-900 bg-white hover:bg-slate-50 active:scale-[0.98] transition-all border border-slate-300 shadow-xs cursor-pointer"
             aria-label="Download $10,000 Savings Challenge 2027 Printable PDF"
           >
-            <svg
-              class="w-4 h-4 shrink-0"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-              />
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
             <span>Download Printable PDF</span>
           </a>
         )}
-        {template.slug === "biweekly-savings-challenge" && (
+        {template.slug === 'biweekly-savings-challenge' && (
           <a
             href="/templates/Biweekly-Savings-Challenge-2027.pdf"
             download="Biweekly-Savings-Challenge-2027.pdf"
             class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-slate-900 bg-white hover:bg-slate-50 active:scale-[0.98] transition-all border border-slate-300 shadow-xs cursor-pointer"
             aria-label="Download Biweekly Savings Challenge 2027 Printable PDF"
           >
-            <svg
-              class="w-4 h-4 shrink-0"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-              />
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
             <span>Download Printable PDF</span>
           </a>
@@ -936,7 +454,7 @@ const pin2ShareUrl =
       </div>
     </header>
 
-    {template.slug === "paycheck-budget" && (
+    {template.slug === 'paycheck-budget' && (
       <section class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs space-y-6">
         <div class="space-y-1.5 border-b border-slate-100 pb-4">
           <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
@@ -947,13 +465,7 @@ const pin2ShareUrl =
             How to Budget $2,000 Biweekly Paychecks (Step-by-Step)
           </h2>
           <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-            Suppose you earn <strong>$2,000.00 net every two weeks</strong>. Two
-            biweekly paychecks represent <strong>4 weeks ($4,000.00)</strong> of
-            income—not every calendar month, because a 52-week year has{" "}
-            <strong>26 biweekly paychecks</strong> ($52,000.00/year, or
-            $4,333.33/month on average). That means two months each year bring a
-            third $2,000 paycheck that can go straight to savings or extra debt
-            payoff.
+            Suppose you earn <strong>$2,000.00 net every two weeks</strong>. Two biweekly paychecks represent <strong>4 weeks ($4,000.00)</strong> of income—not every calendar month, because a 52-week year has <strong>26 biweekly paychecks</strong> ($52,000.00/year, or $4,333.33/month on average). That means two months each year bring a third $2,000 paycheck that can go straight to savings or extra debt payoff.
           </p>
         </div>
 
@@ -1008,15 +520,9 @@ const pin2ShareUrl =
             <tfoot class="bg-slate-50 border-t border-slate-200 font-bold text-slate-900">
               <tr>
                 <td class="py-2.5 px-4">Remaining Balance (Checking Buffer)</td>
-                <td class="py-2.5 px-4 text-right font-mono text-emerald-700">
-                  $50.00
-                </td>
-                <td class="py-2.5 px-4 text-right font-mono text-emerald-700">
-                  $125.00
-                </td>
-                <td class="py-2.5 px-4 text-right font-mono text-emerald-700">
-                  $175.00
-                </td>
+                <td class="py-2.5 px-4 text-right font-mono text-emerald-700">$50.00</td>
+                <td class="py-2.5 px-4 text-right font-mono text-emerald-700">$125.00</td>
+                <td class="py-2.5 px-4 text-right font-mono text-emerald-700">$175.00</td>
               </tr>
             </tfoot>
           </table>
@@ -1024,48 +530,10 @@ const pin2ShareUrl =
 
         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs text-slate-700 leading-relaxed space-y-1.5">
           <p>
-            <strong>Why split bills across Paycheck 1 and Paycheck 2?</strong>{" "}
-            Front-loading rent ($1,150) on Paycheck 1 leaves less room for
-            savings on the 1st–14th, while Paycheck 2 carries lower fixed bills
-            ($350) and funds larger{" "}
-            <a
-              href="/templates/emergency-fund-planner/"
-              class="text-emerald-700 hover:text-emerald-800 underline font-semibold"
-            >
-              emergency fund
-            </a>{" "}
-            and{" "}
-            <a
-              href="/templates/52-week-savings-challenge/"
-              class="text-emerald-700 hover:text-emerald-800 underline font-semibold"
-            >
-              52-week savings goal
-            </a>{" "}
-            transfers.
+            <strong>Why split bills across Paycheck 1 and Paycheck 2?</strong> Front-loading rent ($1,150) on Paycheck 1 leaves less room for savings on the 1st–14th, while Paycheck 2 carries lower fixed bills ($350) and funds larger <a href="/templates/emergency-fund-planner/" class="text-emerald-700 hover:text-emerald-800 underline font-semibold">emergency fund</a> and <a href="/templates/52-week-savings-challenge/" class="text-emerald-700 hover:text-emerald-800 underline font-semibold">52-week savings goal</a> transfers.
           </p>
           <p>
-            You can log daily variable purchases in our{" "}
-            <a
-              href="/"
-              class="text-emerald-700 hover:text-emerald-800 underline font-semibold"
-            >
-              free expense tracker
-            </a>
-            , model your 50/30/20 allocation in the{" "}
-            <a
-              href="/?tab=targets"
-              class="text-emerald-700 hover:text-emerald-800 underline font-semibold"
-            >
-              monthly budget planner
-            </a>
-            , or browse all 20{" "}
-            <a
-              href="/templates/"
-              class="text-emerald-700 hover:text-emerald-800 underline font-semibold"
-            >
-              budget spreadsheet templates
-            </a>
-            .
+            You can log daily variable purchases in our <a href="/" class="text-emerald-700 hover:text-emerald-800 underline font-semibold">free expense tracker</a>, model your 50/30/20 allocation in the <a href="/?tab=targets" class="text-emerald-700 hover:text-emerald-800 underline font-semibold">monthly budget planner</a>, or browse all 20 <a href="/templates/" class="text-emerald-700 hover:text-emerald-800 underline font-semibold">budget spreadsheet templates</a>.
           </p>
         </div>
       </section>
@@ -1085,8 +553,7 @@ const pin2ShareUrl =
                 Preview the $10,000 Savings Challenge 2027 Printable Chart
               </h2>
               <p class="text-xs sm:text-sm text-slate-600">
-                Exact 52-week deposit ladder (January 4, 2027 – January 2, 2028)
-                included in the downloadable PDF.
+                Exact 52-week deposit ladder (January 4, 2027 – January 2, 2028) included in the downloadable PDF.
               </p>
             </div>
             <a
@@ -1109,8 +576,7 @@ const pin2ShareUrl =
               decoding="async"
             />
             <figcaption class="mt-2.5 text-center text-xs text-slate-500">
-              Official 2027 Printable $10,000 Savings Challenge PDF (US Letter ·
-              52 Weekly Checkboxes · $50–$325 Deposits).
+              Official 2027 Printable $10,000 Savings Challenge PDF (US Letter · 52 Weekly Checkboxes · $50–$325 Deposits).
             </figcaption>
           </figure>
         </section>
@@ -1129,9 +595,7 @@ const pin2ShareUrl =
               Pin This $10,000 Savings Challenge for 2027
             </h2>
             <p class="text-xs sm:text-sm text-slate-600">
-              Save either 2:3 vertical graphic to your personal finance or
-              savings challenge board so you can revisit the printable PDF and
-              Excel sheet anytime.
+              Save either 2:3 vertical graphic to your personal finance or savings challenge board so you can revisit the printable PDF and Excel sheet anytime.
             </p>
           </div>
 
@@ -1185,13 +649,10 @@ const pin2ShareUrl =
     )}
 
     {/* SPECIALIZED DEEP-DIVE & INTERACTIVE CALCULATOR: Debt Snowball */}
-    {template.slug === "debt-snowball" && (
+    {template.slug === 'debt-snowball' && (
       <>
         <!-- Interactive Debt Snowball Calculator Section -->
-        <section
-          id="interactive-snowball-calculator"
-          class="bg-white border-2 border-emerald-500/80 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6"
-        >
+        <section id="interactive-snowball-calculator" class="bg-white border-2 border-emerald-500/80 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
             <div>
               <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">
@@ -1202,8 +663,7 @@ const pin2ShareUrl =
                 Live Debt Snowball Calculator
               </h2>
               <p class="text-xs sm:text-sm text-slate-600">
-                Input your balances and see your customized payoff order,
-                debt-free date, and total interest saved in real time.
+                Input your balances and see your customized payoff order, debt-free date, and total interest saved in real time.
               </p>
             </div>
             <div class="text-right">
@@ -1226,144 +686,27 @@ const pin2ShareUrl =
                     <th class="py-2 px-2 text-center">Action</th>
                   </tr>
                 </thead>
-                <tbody
-                  id="snowball-debts-body"
-                  class="divide-y divide-slate-100"
-                >
+                <tbody id="snowball-debts-body" class="divide-y divide-slate-100">
                   <tr class="debt-row">
-                    <td class="py-2 px-2">
-                      <input
-                        type="text"
-                        class="debt-name w-full p-2 rounded-lg border border-slate-200 font-medium"
-                        value="Medical Bill"
-                      />
-                    </td>
-                    <td class="py-2 px-2">
-                      <input
-                        type="number"
-                        class="debt-balance w-28 p-2 rounded-lg border border-slate-200 font-mono font-bold"
-                        value="600"
-                        min="0"
-                        step="any"
-                      />
-                    </td>
-                    <td class="py-2 px-2">
-                      <input
-                        type="number"
-                        class="debt-rate w-24 p-2 rounded-lg border border-slate-200 font-mono"
-                        value="0"
-                        min="0"
-                        max="100"
-                        step="any"
-                      />
-                    </td>
-                    <td class="py-2 px-2">
-                      <input
-                        type="number"
-                        class="debt-min w-24 p-2 rounded-lg border border-slate-200 font-mono"
-                        value="50"
-                        min="1"
-                        step="any"
-                      />
-                    </td>
-                    <td class="py-2 px-2 text-center">
-                      <button
-                        type="button"
-                        class="btn-remove-row text-slate-400 hover:text-rose-600 px-2 py-1 font-bold"
-                      >
-                        ✕
-                      </button>
-                    </td>
+                    <td class="py-2 px-2"><input type="text" class="debt-name w-full p-2 rounded-lg border border-slate-200 font-medium" value="Medical Bill" /></td>
+                    <td class="py-2 px-2"><input type="number" class="debt-balance w-28 p-2 rounded-lg border border-slate-200 font-mono font-bold" value="600" min="0" step="any" /></td>
+                    <td class="py-2 px-2"><input type="number" class="debt-rate w-24 p-2 rounded-lg border border-slate-200 font-mono" value="0" min="0" max="100" step="any" /></td>
+                    <td class="py-2 px-2"><input type="number" class="debt-min w-24 p-2 rounded-lg border border-slate-200 font-mono" value="50" min="1" step="any" /></td>
+                    <td class="py-2 px-2 text-center"><button type="button" class="btn-remove-row text-slate-400 hover:text-rose-600 px-2 py-1 font-bold">✕</button></td>
                   </tr>
                   <tr class="debt-row">
-                    <td class="py-2 px-2">
-                      <input
-                        type="text"
-                        class="debt-name w-full p-2 rounded-lg border border-slate-200 font-medium"
-                        value="Credit Card"
-                      />
-                    </td>
-                    <td class="py-2 px-2">
-                      <input
-                        type="number"
-                        class="debt-balance w-28 p-2 rounded-lg border border-slate-200 font-mono font-bold"
-                        value="2400"
-                        min="0"
-                        step="any"
-                      />
-                    </td>
-                    <td class="py-2 px-2">
-                      <input
-                        type="number"
-                        class="debt-rate w-24 p-2 rounded-lg border border-slate-200 font-mono"
-                        value="19.9"
-                        min="0"
-                        max="100"
-                        step="any"
-                      />
-                    </td>
-                    <td class="py-2 px-2">
-                      <input
-                        type="number"
-                        class="debt-min w-24 p-2 rounded-lg border border-slate-200 font-mono"
-                        value="85"
-                        min="1"
-                        step="any"
-                      />
-                    </td>
-                    <td class="py-2 px-2 text-center">
-                      <button
-                        type="button"
-                        class="btn-remove-row text-slate-400 hover:text-rose-600 px-2 py-1 font-bold"
-                      >
-                        ✕
-                      </button>
-                    </td>
+                    <td class="py-2 px-2"><input type="text" class="debt-name w-full p-2 rounded-lg border border-slate-200 font-medium" value="Credit Card" /></td>
+                    <td class="py-2 px-2"><input type="number" class="debt-balance w-28 p-2 rounded-lg border border-slate-200 font-mono font-bold" value="2400" min="0" step="any" /></td>
+                    <td class="py-2 px-2"><input type="number" class="debt-rate w-24 p-2 rounded-lg border border-slate-200 font-mono" value="19.9" min="0" max="100" step="any" /></td>
+                    <td class="py-2 px-2"><input type="number" class="debt-min w-24 p-2 rounded-lg border border-slate-200 font-mono" value="85" min="1" step="any" /></td>
+                    <td class="py-2 px-2 text-center"><button type="button" class="btn-remove-row text-slate-400 hover:text-rose-600 px-2 py-1 font-bold">✕</button></td>
                   </tr>
                   <tr class="debt-row">
-                    <td class="py-2 px-2">
-                      <input
-                        type="text"
-                        class="debt-name w-full p-2 rounded-lg border border-slate-200 font-medium"
-                        value="Auto Loan"
-                      />
-                    </td>
-                    <td class="py-2 px-2">
-                      <input
-                        type="number"
-                        class="debt-balance w-28 p-2 rounded-lg border border-slate-200 font-mono font-bold"
-                        value="7000"
-                        min="0"
-                        step="any"
-                      />
-                    </td>
-                    <td class="py-2 px-2">
-                      <input
-                        type="number"
-                        class="debt-rate w-24 p-2 rounded-lg border border-slate-200 font-mono"
-                        value="6.5"
-                        min="0"
-                        max="100"
-                        step="any"
-                      />
-                    </td>
-                    <td class="py-2 px-2">
-                      <input
-                        type="number"
-                        class="debt-min w-24 p-2 rounded-lg border border-slate-200 font-mono"
-                        value="210"
-                        min="1"
-                        step="any"
-                      />
-                    </td>
-                    <td class="py-2 px-2 text-center">
-                      <button
-                        type="button"
-                        class="btn-remove-row text-slate-400 hover:text-rose-600 px-2 py-1 font-bold"
-                      >
-                        ✕
-                      </button>
-                    </td>
+                    <td class="py-2 px-2"><input type="text" class="debt-name w-full p-2 rounded-lg border border-slate-200 font-medium" value="Auto Loan" /></td>
+                    <td class="py-2 px-2"><input type="number" class="debt-balance w-28 p-2 rounded-lg border border-slate-200 font-mono font-bold" value="7000" min="0" step="any" /></td>
+                    <td class="py-2 px-2"><input type="number" class="debt-rate w-24 p-2 rounded-lg border border-slate-200 font-mono" value="6.5" min="0" max="100" step="any" /></td>
+                    <td class="py-2 px-2"><input type="number" class="debt-min w-24 p-2 rounded-lg border border-slate-200 font-mono" value="210" min="1" step="any" /></td>
+                    <td class="py-2 px-2 text-center"><button type="button" class="btn-remove-row text-slate-400 hover:text-rose-600 px-2 py-1 font-bold">✕</button></td>
                   </tr>
                 </tbody>
               </table>
@@ -1378,16 +721,11 @@ const pin2ShareUrl =
                 + Add Another Debt
               </button>
               <div class="flex items-center gap-2">
-                <label
-                  for="input-snowball-extra"
-                  class="text-xs font-bold text-slate-700 whitespace-nowrap"
-                >
+                <label for="input-snowball-extra" class="text-xs font-bold text-slate-700 whitespace-nowrap">
                   Extra Monthly Snowball:
                 </label>
                 <div class="relative">
-                  <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs">
-                    $
-                  </span>
+                  <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs">$</span>
                   <input
                     type="number"
                     id="input-snowball-extra"
@@ -1404,49 +742,19 @@ const pin2ShareUrl =
           <!-- Dynamic Output KPI Cards -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
             <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-center space-y-1">
-              <div class="text-[10px] font-mono uppercase tracking-wider text-emerald-800 font-bold">
-                Debt-Free In
-              </div>
-              <div
-                id="calc-result-months"
-                class="text-2xl font-extrabold text-emerald-900 font-mono"
-              >
-                22 Months
-              </div>
-              <div
-                id="calc-result-date"
-                class="text-xs text-emerald-700 font-medium"
-              >
-                Estimated Date
-              </div>
+              <div class="text-[10px] font-mono uppercase tracking-wider text-emerald-800 font-bold">Debt-Free In</div>
+              <div id="calc-result-months" class="text-2xl font-extrabold text-emerald-900 font-mono">22 Months</div>
+              <div id="calc-result-date" class="text-xs text-emerald-700 font-medium">Estimated Date</div>
             </div>
             <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-1">
-              <div class="text-[10px] font-mono uppercase tracking-wider text-slate-600 font-bold">
-                Total Interest Paid
-              </div>
-              <div
-                id="calc-result-interest"
-                class="text-2xl font-extrabold text-slate-900 font-mono"
-              >
-                $842
-              </div>
-              <div class="text-xs text-slate-500">
-                With snowball acceleration
-              </div>
+              <div class="text-[10px] font-mono uppercase tracking-wider text-slate-600 font-bold">Total Interest Paid</div>
+              <div id="calc-result-interest" class="text-2xl font-extrabold text-slate-900 font-mono">$842</div>
+              <div class="text-xs text-slate-500">With snowball acceleration</div>
             </div>
             <div class="p-4 rounded-2xl bg-teal-50 border border-teal-200 text-center space-y-1">
-              <div class="text-[10px] font-mono uppercase tracking-wider text-teal-800 font-bold">
-                Interest Saved
-              </div>
-              <div
-                id="calc-result-saved"
-                class="text-2xl font-extrabold text-teal-900 font-mono"
-              >
-                $1,480
-              </div>
-              <div class="text-xs text-teal-700 font-medium">
-                Vs. minimum payments only
-              </div>
+              <div class="text-[10px] font-mono uppercase tracking-wider text-teal-800 font-bold">Interest Saved</div>
+              <div id="calc-result-saved" class="text-2xl font-extrabold text-teal-900 font-mono">$1,480</div>
+              <div class="text-xs text-teal-700 font-medium">Vs. minimum payments only</div>
             </div>
           </div>
 
@@ -1455,10 +763,7 @@ const pin2ShareUrl =
             <h3 class="text-xs font-bold text-slate-900 font-mono uppercase">
               Snowball Payoff Sequence (Smallest Balance First):
             </h3>
-            <div
-              id="calc-timeline-list"
-              class="space-y-1.5 text-xs text-slate-700"
-            >
+            <div id="calc-timeline-list" class="space-y-1.5 text-xs text-slate-700">
               <!-- Dynamically populated -->
             </div>
           </div>
@@ -1471,8 +776,7 @@ const pin2ShareUrl =
               Understanding the Debt Snowball Method
             </h2>
             <p class="text-xs sm:text-sm text-slate-500">
-              Why behavioral momentum knocks out debt faster than pure
-              mathematical interest formulas.
+              Why behavioral momentum knocks out debt faster than pure mathematical interest formulas.
             </p>
           </div>
 
@@ -1481,112 +785,47 @@ const pin2ShareUrl =
               What the Debt Snowball Method Is
             </h3>
             <p>
-              The debt snowball is an accelerated debt-elimination strategy that
-              organizes your debts from the smallest balance to the largest
-              balance, regardless of interest rates. You commit to paying the
-              minimum payment on every account except the smallest one. With the
-              smallest debt, you throw every available extra dollar from your
-              monthly budget at it until the balance is completely wiped out.
+              The debt snowball is an accelerated debt-elimination strategy that organizes your debts from the smallest balance to the largest balance, regardless of interest rates. You commit to paying the minimum payment on every account except the smallest one. With the smallest debt, you throw every available extra dollar from your monthly budget at it until the balance is completely wiped out.
             </p>
             <p>
-              While mathematical models suggest attacking high-interest rates
-              first, the debt snowball works because human behavior drives
-              personal finance. Eliminating a small debt in just two or three
-              months delivers an immediate psychological boost. That early sense
-              of victory creates momentum, proving that your debt-free goal is
-              attainable and keeping you committed over the long haul.
+              While mathematical models suggest attacking high-interest rates first, the debt snowball works because human behavior drives personal finance. Eliminating a small debt in just two or three months delivers an immediate psychological boost. That early sense of victory creates momentum, proving that your debt-free goal is attainable and keeping you committed over the long haul.
             </p>
 
             <h3 class="text-base sm:text-lg font-bold text-slate-900 font-['Outfit',sans-serif] pt-2">
               Worked Example: Three Debts in Action
             </h3>
             <p>
-              To see the snowball effect in practice, consider someone with
-              three consumer debts and a total debt payoff budget of $500 per
-              month:
+              To see the snowball effect in practice, consider someone with three consumer debts and a total debt payoff budget of $500 per month:
             </p>
             <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1 font-mono text-xs text-slate-800">
-              <div>
-                1. <strong>Medical Bill</strong>: $600 balance ($50 monthly
-                minimum)
-              </div>
-              <div>
-                2. <strong>Credit Card</strong>: $2,400 balance ($85 monthly
-                minimum at 19.9% APR)
-              </div>
-              <div>
-                3. <strong>Auto Loan</strong>: $7,000 balance ($210 monthly
-                minimum at 6.5% APR)
-              </div>
+              <div>1. <strong>Medical Bill</strong>: $600 balance ($50 monthly minimum)</div>
+              <div>2. <strong>Credit Card</strong>: $2,400 balance ($85 monthly minimum at 19.9% APR)</div>
+              <div>3. <strong>Auto Loan</strong>: $7,000 balance ($210 monthly minimum at 6.5% APR)</div>
             </div>
             <p>
-              Their contractual minimum payments total $345 ($50 + $85 + $210),
-              leaving $155 in extra monthly cash.
+              Their contractual minimum payments total $345 ($50 + $85 + $210), leaving $155 in extra monthly cash.
             </p>
             <ul class="space-y-2 list-disc list-inside">
-              <li>
-                <strong>Months 1 to 3</strong>: The borrower pays $205 per month
-                ($50 minimum + $155 extra) toward the $600 medical bill while
-                maintaining minimums on the credit card and car. In under three
-                months, Debt #1 is completely eliminated.
-              </li>
-              <li>
-                <strong>Months 4 to 11</strong>: The full $205 is rolled
-                directly into the credit card. The monthly credit card payment
-                jumps to $290 ($85 minimum + $205 snowball). That $2,400 balance
-                is paid off in roughly 8 months.
-              </li>
-              <li>
-                <strong>Months 12 and Beyond</strong>: The entire $500 monthly
-                budget rolls into the $7,000 auto loan. With $500 hitting the
-                principal every month, the vehicle is paid off years ahead of
-                schedule.
-              </li>
+              <li><strong>Months 1 to 3</strong>: The borrower pays $205 per month ($50 minimum + $155 extra) toward the $600 medical bill while maintaining minimums on the credit card and car. In under three months, Debt #1 is completely eliminated.</li>
+              <li><strong>Months 4 to 11</strong>: The full $205 is rolled directly into the credit card. The monthly credit card payment jumps to $290 ($85 minimum + $205 snowball). That $2,400 balance is paid off in roughly 8 months.</li>
+              <li><strong>Months 12 and Beyond</strong>: The entire $500 monthly budget rolls into the $7,000 auto loan. With $500 hitting the principal every month, the vehicle is paid off years ahead of schedule.</li>
             </ul>
 
             <h3 class="text-base sm:text-lg font-bold text-slate-900 font-['Outfit',sans-serif] pt-2">
               Snowball vs. Avalanche: Which Should You Choose?
             </h3>
             <p>
-              The debt snowball prioritizes psychological momentum by paying off
-              your smallest account balances first, while the debt avalanche
-              attacks your highest-interest debts first to save the maximum
-              amount on interest charges. If your primary goal is minimizing
-              lifetime interest rather than quick motivational wins, check out
-              our{" "}
-              <a
-                href="/templates/debt-avalanche/"
-                class="text-emerald-700 hover:text-emerald-800 font-semibold underline"
-              >
-                free debt avalanche spreadsheet
-              </a>
-              .
+              The debt snowball prioritizes psychological momentum by paying off your smallest account balances first, while the debt avalanche attacks your highest-interest debts first to save the maximum amount on interest charges. If your primary goal is minimizing lifetime interest rather than quick motivational wins, check out our <a href="/templates/debt-avalanche/" class="text-emerald-700 hover:text-emerald-800 font-semibold underline">free debt avalanche spreadsheet</a>.
             </p>
 
             <h3 class="text-base sm:text-lg font-bold text-slate-900 font-['Outfit',sans-serif] pt-2">
               How to Use This Spreadsheet in 4 Steps
             </h3>
             <ol class="space-y-2 list-decimal list-inside">
-              <li>
-                <strong>List Your Debts Smallest to Largest</strong>: Input all
-                non-mortgage loans and credit cards into the sheet, sorted
-                strictly in ascending order by current balance.
-              </li>
-              <li>
-                <strong>Record Balances, Rates, and Minimums</strong>: Fill in
-                each account's current payoff amount, interest rate (APR), and
-                monthly minimum obligation.
-              </li>
-              <li>
-                <strong>Set Your Extra Monthly Snowball</strong>: Enter the
-                extra cash you can comfortably direct toward debt repayment each
-                month into the acceleration box.
-              </li>
-              <li>
-                <strong>Follow the Roll-Forward Plan</strong>: Pay the
-                calculated snowball payment on Debt #1, make minimum payments on
-                the rest, and update the sheet as each account hits zero.
-              </li>
+              <li><strong>List Your Debts Smallest to Largest</strong>: Input all non-mortgage loans and credit cards into the sheet, sorted strictly in ascending order by current balance.</li>
+              <li><strong>Record Balances, Rates, and Minimums</strong>: Fill in each account's current payoff amount, interest rate (APR), and monthly minimum obligation.</li>
+              <li><strong>Set Your Extra Monthly Snowball</strong>: Enter the extra cash you can comfortably direct toward debt repayment each month into the acceleration box.</li>
+              <li><strong>Follow the Roll-Forward Plan</strong>: Pay the calculated snowball payment on Debt #1, make minimum payments on the rest, and update the sheet as each account hits zero.</li>
             </ol>
           </div>
         </article>
@@ -1594,7 +833,7 @@ const pin2ShareUrl =
     )}
 
     {/* SPECIALIZED METHODOLOGY: Debt Avalanche */}
-    {template.slug === "debt-avalanche" && (
+    {template.slug === 'debt-avalanche' && (
       <section class="bg-white border-2 border-emerald-500/80 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
         <div class="border-b border-slate-100 pb-4">
           <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 uppercase tracking-wide">
@@ -1604,8 +843,7 @@ const pin2ShareUrl =
             How the Debt Avalanche Method Works
           </h2>
           <p class="text-xs sm:text-sm text-slate-500">
-            The mathematically optimal strategy to minimize total lifetime
-            interest paid.
+            The mathematically optimal strategy to minimize total lifetime interest paid.
           </p>
         </div>
 
@@ -1614,65 +852,34 @@ const pin2ShareUrl =
             The Avalanche Principle
           </h3>
           <p>
-            The debt avalanche method lists all outstanding debts in descending
-            order of Annual Percentage Rate (APR), from highest interest rate to
-            lowest interest rate, regardless of balance size. You make minimum
-            contract payments on every debt while directing every available
-            dollar of surplus cash flow toward the loan with the single highest
-            interest rate. Once that high-APR balance reaches zero, you roll its
-            entire payment into the next highest interest rate account.
+            The debt avalanche method lists all outstanding debts in descending order of Annual Percentage Rate (APR), from highest interest rate to lowest interest rate, regardless of balance size. You make minimum contract payments on every debt while directing every available dollar of surplus cash flow toward the loan with the single highest interest rate. Once that high-APR balance reaches zero, you roll its entire payment into the next highest interest rate account.
           </p>
 
           <h3 class="text-base sm:text-lg font-bold text-slate-900 font-['Outfit',sans-serif] pt-2">
             3-Step Worked Numerical Example
           </h3>
           <p>
-            Suppose you have three consumer debts and a total monthly debt
-            budget of $500:
+            Suppose you have three consumer debts and a total monthly debt budget of $500:
           </p>
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1 font-mono text-xs text-slate-800">
-            <div>
-              1. <strong>Credit Card</strong>: $2,400 balance at{" "}
-              <strong>19.9% APR</strong> ($85 monthly minimum)
-            </div>
-            <div>
-              2. <strong>Auto Loan</strong>: $7,000 balance at{" "}
-              <strong>6.5% APR</strong> ($210 monthly minimum)
-            </div>
-            <div>
-              3. <strong>Medical Bill</strong>: $600 balance at{" "}
-              <strong>0% APR</strong> ($50 monthly minimum)
-            </div>
+            <div>1. <strong>Credit Card</strong>: $2,400 balance at <strong>19.9% APR</strong> ($85 monthly minimum)</div>
+            <div>2. <strong>Auto Loan</strong>: $7,000 balance at <strong>6.5% APR</strong> ($210 monthly minimum)</div>
+            <div>3. <strong>Medical Bill</strong>: $600 balance at <strong>0% APR</strong> ($50 monthly minimum)</div>
           </div>
           <p>
-            Combined contractual minimums equal $345 ($85 + $210 + $50), leaving
-            $155 in surplus payoff cash.
+            Combined contractual minimums equal $345 ($85 + $210 + $50), leaving $155 in surplus payoff cash.
           </p>
           <ul class="space-y-2 list-disc list-inside">
-            <li>
-              <strong>Step 1 (Attack High APR)</strong>: Direct $240/month ($85
-              minimum + $155 surplus) to the 19.9% credit card while paying
-              minimums on the others. The card is eliminated in approximately 11
-              months, saving hundreds in compound interest.
-            </li>
-            <li>
-              <strong>Step 2 (Roll Forward to Auto Loan)</strong>: Roll the
-              liberated $240 into the 6.5% auto loan ($210 minimum + $240 =
-              $450/month).
-            </li>
-            <li>
-              <strong>Step 3 (Eliminate Final Balance)</strong>: Once the auto
-              loan is cleared, apply the full $500 monthly budget to the 0%
-              medical bill, completing the debt-free journey with maximum total
-              interest savings.
-            </li>
+            <li><strong>Step 1 (Attack High APR)</strong>: Direct $240/month ($85 minimum + $155 surplus) to the 19.9% credit card while paying minimums on the others. The card is eliminated in approximately 11 months, saving hundreds in compound interest.</li>
+            <li><strong>Step 2 (Roll Forward to Auto Loan)</strong>: Roll the liberated $240 into the 6.5% auto loan ($210 minimum + $240 = $450/month).</li>
+            <li><strong>Step 3 (Eliminate Final Balance)</strong>: Once the auto loan is cleared, apply the full $500 monthly budget to the 0% medical bill, completing the debt-free journey with maximum total interest savings.</li>
           </ul>
         </div>
       </section>
     )}
 
     {/* SPECIALIZED METHODOLOGY: Debt-to-Income Calculator */}
-    {template.slug === "debt-to-income-calculator" && (
+    {template.slug === 'debt-to-income-calculator' && (
       <section class="bg-white border-2 border-emerald-500/80 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
         <div class="border-b border-slate-100 pb-4">
           <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 uppercase tracking-wide">
@@ -1682,8 +889,7 @@ const pin2ShareUrl =
             How Debt-to-Income (DTI) Is Calculated
           </h2>
           <p class="text-xs sm:text-sm text-slate-500">
-            Understand how mortgage lenders, banks, and financial institutions
-            measure your borrowing capacity.
+            Understand how mortgage lenders, banks, and financial institutions measure your borrowing capacity.
           </p>
         </div>
 
@@ -1692,68 +898,40 @@ const pin2ShareUrl =
             The Exact DTI Formula
           </h3>
           <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200/90 text-center font-mono font-semibold text-emerald-950 text-sm sm:text-base">
-            DTI Ratio (%) = (Total Monthly Debt Payments ÷ Gross Monthly Income)
-            × 100
+            DTI Ratio (%) = (Total Monthly Debt Payments ÷ Gross Monthly Income) × 100
           </div>
           <p>
-            <strong>Gross monthly income</strong> is your total monthly earnings
-            before taxes and payroll deductions.{" "}
-            <strong>Total monthly debt payments</strong> include mandatory
-            minimum recurring obligations such as rent/mortgage, auto loan
-            installments, student loans, and minimum credit card payments.
-            Living expenses like groceries and utilities are excluded from DTI.
+            <strong>Gross monthly income</strong> is your total monthly earnings before taxes and payroll deductions. <strong>Total monthly debt payments</strong> include mandatory minimum recurring obligations such as rent/mortgage, auto loan installments, student loans, and minimum credit card payments. Living expenses like groceries and utilities are excluded from DTI.
           </p>
 
           <h3 class="text-base sm:text-lg font-bold text-slate-900 font-['Outfit',sans-serif] pt-2">
             3-Step Worked Numerical Example
           </h3>
           <ul class="space-y-2 list-disc list-inside">
-            <li>
-              <strong>Step 1 (Sum Monthly Debts)</strong>: $1,000 rent/mortgage
-              + $300 auto loan + $200 student loan ={" "}
-              <strong>$1,500 total monthly debt payments</strong>.
-            </li>
-            <li>
-              <strong>Step 2 (Establish Gross Income)</strong>: Gross pre-tax
-              monthly income = <strong>$5,000 per month</strong> ($60,000 annual
-              salary).
-            </li>
-            <li>
-              <strong>Step 3 (Calculate DTI)</strong>: ($1,500 ÷ $5,000) × 100 ={" "}
-              <strong>30% DTI Ratio</strong>.
-            </li>
+            <li><strong>Step 1 (Sum Monthly Debts)</strong>: $1,000 rent/mortgage + $300 auto loan + $200 student loan = <strong>$1,500 total monthly debt payments</strong>.</li>
+            <li><strong>Step 2 (Establish Gross Income)</strong>: Gross pre-tax monthly income = <strong>$5,000 per month</strong> ($60,000 annual salary).</li>
+            <li><strong>Step 3 (Calculate DTI)</strong>: ($1,500 ÷ $5,000) × 100 = <strong>30% DTI Ratio</strong>.</li>
           </ul>
 
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-1">
             <p class="font-bold text-slate-900">Benchmark Interpretation:</p>
-            <p>
-              • <strong>Under 36% (Healthy)</strong>: Preferred by conventional
-              mortgage lenders with manageable debt load.
-            </p>
-            <p>
-              • <strong>36% – 43% (Moderate)</strong>: Acceptable for most loans
-              but limits flexibility during emergencies.
-            </p>
-            <p>
-              • <strong>Above 43% (High Risk)</strong>: Exceeds standard
-              Qualified Mortgage thresholds and signals potential borrowing
-              strain.
-            </p>
+            <p>• <strong>Under 36% (Healthy)</strong>: Preferred by conventional mortgage lenders with manageable debt load.</p>
+            <p>• <strong>36% – 43% (Moderate)</strong>: Acceptable for most loans but limits flexibility during emergencies.</p>
+            <p>• <strong>Above 43% (High Risk)</strong>: Exceeds standard Qualified Mortgage thresholds and signals potential borrowing strain.</p>
           </div>
         </div>
       </section>
     )}
 
     {/* SPECIALIZED DEEP-DIVE: Student Loan Planner */}
-    {template.slug === "student-loan-planner" && (
+    {template.slug === 'student-loan-planner' && (
       <article class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs space-y-6 text-slate-700 leading-relaxed">
         <div class="space-y-2 border-b border-slate-100 pb-4">
           <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 font-['Outfit',sans-serif]">
             Student Loan Payoff Timelines, Prepayment &amp; Refinancing Guide
           </h2>
           <p class="text-xs sm:text-sm text-slate-500">
-            A comprehensive overview of how amortization timelines work, how
-            extra payments crush interest, and when refinancing makes sense.
+            A comprehensive overview of how amortization timelines work, how extra payments crush interest, and when refinancing makes sense.
           </p>
         </div>
 
@@ -1762,84 +940,34 @@ const pin2ShareUrl =
             Understanding Student Loan Payoff Timelines
           </h3>
           <p>
-            Understanding how student loan interest accumulates and how payoff
-            timelines are calculated is the essential foundation for becoming
-            debt-free. The vast majority of federal and private student loans
-            default to a standard 10-year (120-month) repayment timeline. While
-            extended repayment options or income-driven repayment plans lower
-            your mandatory monthly payment by stretching your schedule across 20
-            to 25 years, they dramatically increase the total interest paid over
-            the life of your debt. For example, a $35,000 student loan at a 6.8%
-            interest rate costs approximately $13,200 in total interest under a
-            standard 10-year term, but surges to more than $31,000 in interest
-            if extended across 20 years.
+            Understanding how student loan interest accumulates and how payoff timelines are calculated is the essential foundation for becoming debt-free. The vast majority of federal and private student loans default to a standard 10-year (120-month) repayment timeline. While extended repayment options or income-driven repayment plans lower your mandatory monthly payment by stretching your schedule across 20 to 25 years, they dramatically increase the total interest paid over the life of your debt. For example, a $35,000 student loan at a 6.8% interest rate costs approximately $13,200 in total interest under a standard 10-year term, but surges to more than $31,000 in interest if extended across 20 years.
           </p>
 
           <h3 class="text-base sm:text-lg font-bold text-slate-900 font-['Outfit',sans-serif] pt-2">
             The Power of Extra Principal Payments
           </h3>
           <p>
-            The most potent lever borrowers control is making targeted extra
-            principal payments. Student loans accrue interest daily based on the
-            simple interest formula: current principal multiplied by the annual
-            interest rate divided by 365. Whenever you make a payment beyond
-            your mandatory monthly minimum, that extra cash reduces the
-            outstanding principal balance immediately (always verify with your
-            loan servicer that extra funds are applied to principal rather than
-            advancing your next due date). Because subsequent daily interest
-            charges are calculated on this reduced principal, extra payments
-            trigger a powerful compounding savings effect. Contributing just $75
-            to $150 extra each month toward a $35,000 balance eliminates almost
-            three full years of payments and saves over $4,000 in direct
-            out-of-pocket interest.
+            The most potent lever borrowers control is making targeted extra principal payments. Student loans accrue interest daily based on the simple interest formula: current principal multiplied by the annual interest rate divided by 365. Whenever you make a payment beyond your mandatory monthly minimum, that extra cash reduces the outstanding principal balance immediately (always verify with your loan servicer that extra funds are applied to principal rather than advancing your next due date). Because subsequent daily interest charges are calculated on this reduced principal, extra payments trigger a powerful compounding savings effect. Contributing just $75 to $150 extra each month toward a $35,000 balance eliminates almost three full years of payments and saves over $4,000 in direct out-of-pocket interest.
           </p>
 
           <h3 class="text-base sm:text-lg font-bold text-slate-900 font-['Outfit',sans-serif] pt-2">
             Student Loan Refinancing Basics: Private vs. Federal Debt
           </h3>
           <p>
-            When structuring a comprehensive payoff strategy, many borrowers
-            also evaluate student loan refinancing. Refinancing replaces one or
-            more existing student loans with a brand-new loan from a private
-            lender at a lower interest rate or different repayment term. If you
-            carry private student loans with double-digit interest rates (often
-            8% to 14% APR) and have built a strong credit score and steady
-            income, refinancing can instantly lower your monthly payment or
-            overall borrowing costs.
+            When structuring a comprehensive payoff strategy, many borrowers also evaluate student loan refinancing. Refinancing replaces one or more existing student loans with a brand-new loan from a private lender at a lower interest rate or different repayment term. If you carry private student loans with double-digit interest rates (often 8% to 14% APR) and have built a strong credit score and steady income, refinancing can instantly lower your monthly payment or overall borrowing costs.
           </p>
           <p>
-            However, refinancing federal student loans into private debt
-            requires extreme caution. Private refinancing permanently strips
-            away federal borrower protections, including income-driven repayment
-            plans (such as SAVE and PAYE), Public Service Loan Forgiveness
-            (PSLF), and access to federal administrative deferment or
-            forbearance during unexpected hardship. As a general rule, maintain
-            federal protections for federal balances and focus refinancing and
-            accelerated payoffs aggressively on private student debt.
+            However, refinancing federal student loans into private debt requires extreme caution. Private refinancing permanently strips away federal borrower protections, including income-driven repayment plans (such as SAVE and PAYE), Public Service Loan Forgiveness (PSLF), and access to federal administrative deferment or forbearance during unexpected hardship. As a general rule, maintain federal protections for federal balances and focus refinancing and accelerated payoffs aggressively on private student debt.
           </p>
           <p class="pt-2 text-xs text-slate-500">
-            Compare payoff approaches with our{" "}
-            <a
-              href="/templates/debt-snowball/"
-              class="text-emerald-700 hover:text-emerald-800 font-semibold underline"
-            >
-              free debt snowball spreadsheet
-            </a>{" "}
-            or evaluate your overall debt load with the{" "}
-            <a
-              href="/templates/debt-to-income-calculator/"
-              class="text-emerald-700 hover:text-emerald-800 font-semibold underline"
-            >
-              debt-to-income calculator
-            </a>
-            .
+            Compare payoff approaches with our <a href="/templates/debt-snowball/" class="text-emerald-700 hover:text-emerald-800 font-semibold underline">free debt snowball spreadsheet</a> or evaluate your overall debt load with the <a href="/templates/debt-to-income-calculator/" class="text-emerald-700 hover:text-emerald-800 font-semibold underline">debt-to-income calculator</a>.
           </p>
         </div>
       </article>
     )}
 
     {/* SPECIALIZED DEEP-DIVE, STATIC HTML CHART & INTERACTIVE CALCULATOR: 52-Week Savings Challenge */}
-    {template.slug === "52-week-savings-challenge" && (
+    {template.slug === '52-week-savings-challenge' && (
       <>
         <!-- H2 #1: How the 52-Week Savings Challenge Works -->
         <section class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs space-y-5 text-slate-700 leading-relaxed">
@@ -1847,14 +975,7 @@ const pin2ShareUrl =
             How the 52-Week Savings Challenge Works
           </h2>
           <p class="text-xs sm:text-sm">
-            The classic 52-week savings challenge turns pocket change into a
-            dependable year-end cash reserve. You deposit{" "}
-            <strong>$1 in week 1</strong>, <strong>$2 in week 2</strong>,{" "}
-            <strong>$3 in week 3</strong>, and continue adding $1 each week
-            until depositing <strong>$52 in week 52</strong>. Because the weekly
-            contribution grows gently over time, saving feels manageable early
-            on while building lasting momentum toward <strong>$1,378.00</strong>{" "}
-            in total savings.
+            The classic 52-week savings challenge turns pocket change into a dependable year-end cash reserve. You deposit <strong>$1 in week 1</strong>, <strong>$2 in week 2</strong>, <strong>$3 in week 3</strong>, and continue adding $1 each week until depositing <strong>$52 in week 52</strong>. Because the weekly contribution grows gently over time, saving feels manageable early on while building lasting momentum toward <strong>$1,378.00</strong> in total savings.
           </p>
 
           <!-- Lazy-loaded Excel Preview Image with explicit width/height and descriptive alt text -->
@@ -1869,8 +990,7 @@ const pin2ShareUrl =
               class="w-full h-auto rounded-xl border border-slate-200/80"
             />
             <figcaption class="text-[11px] text-slate-500 text-center pt-2 font-mono">
-              Preview of the Challenge, Reverse, and Printable worksheet tabs in
-              17_US_52_Week_Savings_Challenge.xlsx
+              Preview of the Challenge, Reverse, and Printable worksheet tabs in 17_US_52_Week_Savings_Challenge.xlsx
             </figcaption>
           </figure>
 
@@ -1904,10 +1024,7 @@ const pin2ShareUrl =
         </section>
 
         <!-- H2 #2: 52-Week Savings Challenge Chart (Full Static HTML Table + Interactive Calculator) -->
-        <section
-          id="interactive-challenge-calculator"
-          class="bg-white border-2 border-emerald-500/80 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6"
-        >
+        <section id="interactive-challenge-calculator" class="bg-white border-2 border-emerald-500/80 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
           <div class="space-y-1.5 border-b border-slate-100 pb-4">
             <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100 px-2.5 py-1 rounded-full">
               Complete Schedule &amp; Live Calculator
@@ -1916,9 +1033,7 @@ const pin2ShareUrl =
               52-Week Savings Challenge Chart
             </h2>
             <p class="text-xs sm:text-sm text-slate-600">
-              Review every weekly deposit and cumulative balance in the full
-              52-week chart below, or adjust your starting amount and direction
-              using the interactive controls.
+              Review every weekly deposit and cumulative balance in the full 52-week chart below, or adjust your starting amount and direction using the interactive controls.
             </p>
           </div>
 
@@ -1929,10 +1044,7 @@ const pin2ShareUrl =
             </h3>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200">
               <div>
-                <label
-                  for="input-challenge-start"
-                  class="block text-xs font-bold text-slate-700 mb-1"
-                >
+                <label for="input-challenge-start" class="block text-xs font-bold text-slate-700 mb-1">
                   Starting Amount ($)
                 </label>
                 <input
@@ -1947,10 +1059,7 @@ const pin2ShareUrl =
               </div>
 
               <div>
-                <label
-                  for="input-challenge-step"
-                  class="block text-xs font-bold text-slate-700 mb-1"
-                >
+                <label for="input-challenge-step" class="block text-xs font-bold text-slate-700 mb-1">
                   Weekly Increase ($)
                 </label>
                 <input
@@ -1984,9 +1093,7 @@ const pin2ShareUrl =
                     Reverse ($52 ➔ $1)
                   </button>
                 </div>
-                <span class="text-[10px] text-slate-500">
-                  Reverse starts with largest deposit
-                </span>
+                <span class="text-[10px] text-slate-500">Reverse starts with largest deposit</span>
               </div>
             </div>
           </div>
@@ -1997,48 +1104,30 @@ const pin2ShareUrl =
               <span class="text-[11px] font-semibold text-emerald-800 block uppercase tracking-wider">
                 Total Saved in 52 Weeks
               </span>
-              <div
-                id="calc-challenge-total"
-                class="text-2xl sm:text-3xl font-black text-emerald-800 font-mono"
-              >
+              <div id="calc-challenge-total" class="text-2xl sm:text-3xl font-black text-emerald-800 font-mono">
                 $1,378.00
               </div>
-              <span class="text-[10px] text-emerald-700 block">
-                52 weekly deposits completed
-              </span>
+              <span class="text-[10px] text-emerald-700 block">52 weekly deposits completed</span>
             </div>
 
             <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center sm:text-left space-y-1">
               <span class="text-[11px] font-semibold text-slate-600 block uppercase tracking-wider">
                 Average Weekly Deposit
               </span>
-              <div
-                id="calc-challenge-avg"
-                class="text-xl sm:text-2xl font-bold text-slate-900 font-mono"
-              >
+              <div id="calc-challenge-avg" class="text-xl sm:text-2xl font-bold text-slate-900 font-mono">
                 $26.50
               </div>
-              <span class="text-[10px] text-slate-500 block">
-                Monthly equivalent: ~$114.83
-              </span>
+              <span class="text-[10px] text-slate-500 block">Monthly equivalent: ~$114.83</span>
             </div>
 
             <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center sm:text-left space-y-1">
               <span class="text-[11px] font-semibold text-slate-600 block uppercase tracking-wider">
                 Final Week Deposit
               </span>
-              <div
-                id="calc-challenge-peak"
-                class="text-xl sm:text-2xl font-bold text-slate-900 font-mono"
-              >
+              <div id="calc-challenge-peak" class="text-xl sm:text-2xl font-bold text-slate-900 font-mono">
                 $52.00
               </div>
-              <span
-                id="calc-challenge-peak-label"
-                class="text-[10px] text-slate-500 block"
-              >
-                Week 52 scheduled deposit
-              </span>
+              <span id="calc-challenge-peak-label" class="text-[10px] text-slate-500 block">Week 52 scheduled deposit</span>
             </div>
           </div>
 
@@ -2048,15 +1137,10 @@ const pin2ShareUrl =
               <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 font-mono">
                 Full 52-Week Deposit &amp; Running Total Table
               </h3>
-              <span class="text-[11px] text-slate-500 font-mono">
-                Weeks 1–52 ($1,378.00 Goal)
-              </span>
+              <span class="text-[11px] text-slate-500 font-mono">Weeks 1–52 ($1,378.00 Goal)</span>
             </div>
             <div class="border border-slate-200 rounded-2xl overflow-hidden max-h-96 overflow-y-auto">
-              <table
-                id="challenge-chart-table"
-                class="w-full text-xs text-left"
-              >
+              <table id="challenge-chart-table" class="w-full text-xs text-left">
                 <thead class="bg-slate-100 text-slate-700 font-bold font-mono border-b border-slate-200 sticky top-0 z-10">
                   <tr>
                     <th class="py-2.5 px-3">Week</th>
@@ -2065,51 +1149,20 @@ const pin2ShareUrl =
                     <th class="py-2.5 px-3 text-center">Quarter</th>
                   </tr>
                 </thead>
-                <tbody
-                  id="challenge-schedule-body"
-                  class="divide-y divide-slate-100 font-mono"
-                >
+                <tbody id="challenge-schedule-body" class="divide-y divide-slate-100 font-mono">
                   {Array.from({ length: 52 }, (_, i) => {
                     const wk = i + 1;
                     const dep = wk;
                     const cumulative = (wk * (wk + 1)) / 2;
-                    const quarter =
-                      wk <= 13
-                        ? "Q1"
-                        : wk <= 26
-                          ? "Q2"
-                          : wk <= 39
-                            ? "Q3"
-                            : "Q4";
-                    const qClass =
-                      wk <= 13
-                        ? "bg-sky-50 text-sky-700"
-                        : wk <= 26
-                          ? "bg-teal-50 text-teal-700"
-                          : wk <= 39
-                            ? "bg-amber-50 text-amber-700"
-                            : "bg-emerald-50 text-emerald-700";
+                    const quarter = wk <= 13 ? 'Q1' : wk <= 26 ? 'Q2' : wk <= 39 ? 'Q3' : 'Q4';
+                    const qClass = wk <= 13 ? 'bg-sky-50 text-sky-700' : wk <= 26 ? 'bg-teal-50 text-teal-700' : wk <= 39 ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700';
                     return (
                       <tr class="hover:bg-slate-50 transition-colors">
-                        <td class="py-2 px-3 font-bold text-slate-800">
-                          Week {wk}
-                        </td>
-                        <td class="py-2 px-3 text-right font-medium text-slate-900">
-                          ${dep.toFixed(2)}
-                        </td>
-                        <td class="py-2 px-3 text-right font-bold text-emerald-800">
-                          $
-                          {cumulative.toLocaleString("en-US", {
-                            minimumFractionDigits: 2,
-                            maximumFractionDigits: 2,
-                          })}
-                        </td>
+                        <td class="py-2 px-3 font-bold text-slate-800">Week {wk}</td>
+                        <td class="py-2 px-3 text-right font-medium text-slate-900">${dep.toFixed(2)}</td>
+                        <td class="py-2 px-3 text-right font-bold text-emerald-800">${cumulative.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                         <td class="py-2 px-3 text-center">
-                          <span
-                            class={`px-2 py-0.5 rounded text-[10px] font-bold ${qClass}`}
-                          >
-                            {quarter}
-                          </span>
+                          <span class={`px-2 py-0.5 rounded text-[10px] font-bold ${qClass}`}>{quarter}</span>
                         </td>
                       </tr>
                     );
@@ -2126,31 +1179,17 @@ const pin2ShareUrl =
             Reverse 52-Week Challenge
           </h2>
           <p class="text-xs sm:text-sm">
-            While the standard challenge feels painless in January, its highest
-            required payments arrive in November and December, when weekly
-            deposits jump to $49, $50, $51, and $52 ($202 total in month 12).
-            Because holiday gifts, winter travel, and family hosting already
-            stretch December cash flow, many savers drop out right before
-            finishing.
+            While the standard challenge feels painless in January, its highest required payments arrive in November and December, when weekly deposits jump to $49, $50, $51, and $52 ($202 total in month 12). Because holiday gifts, winter travel, and family hosting already stretch December cash flow, many savers drop out right before finishing.
           </p>
           <p class="text-xs sm:text-sm">
-            The <strong>Reverse 52-Week Challenge</strong> flips the table
-            completely: you save <strong>$52 in week 1</strong>,{" "}
-            <strong>$51 in week 2</strong>, <strong>$50 in week 3</strong>, and
-            decrease by $1 per week down to just <strong>$1 in week 52</strong>.
-            By front-loading larger deposits while New Year resolution energy is
-            highest, you cross $1,000+ saved by early autumn and only need to
-            set aside $10 across the final four weeks of December.
+            The <strong>Reverse 52-Week Challenge</strong> flips the table completely: you save <strong>$52 in week 1</strong>, <strong>$51 in week 2</strong>, <strong>$50 in week 3</strong>, and decrease by $1 per week down to just <strong>$1 in week 52</strong>. By front-loading larger deposits while New Year resolution energy is highest, you cross $1,000+ saved by early autumn and only need to set aside $10 across the final four weeks of December.
           </p>
           <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200 space-y-1.5">
             <h3 class="text-sm font-bold text-slate-900 font-['Outfit',sans-serif]">
               Why Reverse Works Better for Holiday Budgets
             </h3>
             <p class="text-xs text-slate-700">
-              Both plans save the exact same <strong>$1,378.00</strong> over 52
-              weeks, but reversing the order protects your December
-              discretionary cash flow while locking in most of your savings
-              before summer ends.
+              Both plans save the exact same <strong>$1,378.00</strong> over 52 weeks, but reversing the order protects your December discretionary cash flow while locking in most of your savings before summer ends.
             </p>
           </div>
         </section>
@@ -2161,10 +1200,7 @@ const pin2ShareUrl =
             Biweekly Version (Paid Every Two Weeks)
           </h2>
           <p class="text-xs sm:text-sm">
-            If you receive a biweekly paycheck (26 paydays per year), aligning
-            transfers with your payday cycle is easier than making 52 separate
-            deposits. Combine each pair of consecutive weeks into a single
-            payday transfer using the biweekly method:
+            If you receive a biweekly paycheck (26 paydays per year), aligning transfers with your payday cycle is easier than making 52 separate deposits. Combine each pair of consecutive weeks into a single payday transfer using the biweekly method:
           </p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
@@ -2172,18 +1208,10 @@ const pin2ShareUrl =
                 Combined Progressive Pairs (26 Paychecks)
               </h3>
               <ul class="space-y-1 text-xs text-slate-700 list-disc list-inside">
-                <li>
-                  <strong>Paycheck 1:</strong> Deposit $3 (Week 1 + Week 2)
-                </li>
-                <li>
-                  <strong>Paycheck 2:</strong> Deposit $7 (Week 3 + Week 4)
-                </li>
-                <li>
-                  <strong>Paycheck 3:</strong> Deposit $11 (Week 5 + Week 6)
-                </li>
-                <li>
-                  <strong>Paycheck 26:</strong> Deposit $103 (Week 51 + Week 52)
-                </li>
+                <li><strong>Paycheck 1:</strong> Deposit $3 (Week 1 + Week 2)</li>
+                <li><strong>Paycheck 2:</strong> Deposit $7 (Week 3 + Week 4)</li>
+                <li><strong>Paycheck 3:</strong> Deposit $11 (Week 5 + Week 6)</li>
+                <li><strong>Paycheck 26:</strong> Deposit $103 (Week 51 + Week 52)</li>
               </ul>
             </div>
             <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
@@ -2191,17 +1219,7 @@ const pin2ShareUrl =
                 Flat Biweekly Shortcut ($53 Every Payday)
               </h3>
               <p class="text-xs text-slate-700">
-                Prefer a fixed automatic transfer? Simply auto-transfer{" "}
-                <strong>$53.00 every two weeks</strong> across 26 paychecks ($53
-                &times; 26 = <strong>$1,378.00</strong>). Pair your pay-cycle
-                savings directly inside our{" "}
-                <a
-                  href="/templates/paycheck-budget/"
-                  class="text-emerald-700 hover:text-emerald-800 font-semibold underline"
-                >
-                  paycheck budget spreadsheet
-                </a>
-                .
+                Prefer a fixed automatic transfer? Simply auto-transfer <strong>$53.00 every two weeks</strong> across 26 paychecks ($53 &times; 26 = <strong>$1,378.00</strong>). Pair your pay-cycle savings directly inside our <a href="/templates/paycheck-budget/" class="text-emerald-700 hover:text-emerald-800 font-semibold underline">paycheck budget spreadsheet</a>.
               </p>
             </div>
           </div>
@@ -2213,41 +1231,10 @@ const pin2ShareUrl =
             Tips to Finish the Challenge
           </h2>
           <ol class="space-y-2.5 text-xs sm:text-sm list-decimal list-inside">
-            <li>
-              <strong>Separate Your Savings Account:</strong> Send weekly
-              deposits to an external high-yield savings account rather than
-              keeping them inside your primary checking account so you are not
-              tempted to spend them.
-            </li>
-            <li>
-              <strong>Keep the Printable Grid Visible:</strong> Print Tab 3 from
-              this Excel file and hang it on your fridge or desk so checking off
-              completed boxes reinforces weekly progress.
-            </li>
-            <li>
-              <strong>Cross Off Big Weeks with Windfalls:</strong> Whenever you
-              receive tax refunds, cash-back bonuses, or overtime pay,
-              immediately check off weeks 50, 51, and 52 to eliminate peak-week
-              pressure.
-            </li>
-            <li>
-              <strong>Give Your $1,378 a Clear Purpose:</strong> Assign your
-              savings target to an{" "}
-              <a
-                href="/templates/emergency-fund-planner/"
-                class="text-emerald-700 hover:text-emerald-800 font-semibold underline"
-              >
-                emergency fund planner
-              </a>{" "}
-              for unexpected bills or a{" "}
-              <a
-                href="/templates/sinking-fund-planner/"
-                class="text-emerald-700 hover:text-emerald-800 font-semibold underline"
-              >
-                sinking fund planner
-              </a>{" "}
-              for planned vacations and car repairs.
-            </li>
+            <li><strong>Separate Your Savings Account:</strong> Send weekly deposits to an external high-yield savings account rather than keeping them inside your primary checking account so you are not tempted to spend them.</li>
+            <li><strong>Keep the Printable Grid Visible:</strong> Print Tab 3 from this Excel file and hang it on your fridge or desk so checking off completed boxes reinforces weekly progress.</li>
+            <li><strong>Cross Off Big Weeks with Windfalls:</strong> Whenever you receive tax refunds, cash-back bonuses, or overtime pay, immediately check off weeks 50, 51, and 52 to eliminate peak-week pressure.</li>
+            <li><strong>Give Your $1,378 a Clear Purpose:</strong> Assign your savings target to an <a href="/templates/emergency-fund-planner/" class="text-emerald-700 hover:text-emerald-800 font-semibold underline">emergency fund planner</a> for unexpected bills or a <a href="/templates/sinking-fund-planner/" class="text-emerald-700 hover:text-emerald-800 font-semibold underline">sinking fund planner</a> for planned vacations and car repairs.</li>
           </ol>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
@@ -2307,10 +1294,7 @@ const pin2ShareUrl =
                 Related Financial Templates
               </h3>
             </div>
-            <a
-              href="/templates/"
-              class="text-xs font-semibold text-emerald-700 hover:underline"
-            >
+            <a href="/templates/" class="text-xs font-semibold text-emerald-700 hover:underline">
               View All Templates &rarr;
             </a>
           </div>
@@ -2355,281 +1339,229 @@ const pin2ShareUrl =
       </>
     )}
 
-    {template.slug !== "52-week-savings-challenge" && (
+    {template.slug !== '52-week-savings-challenge' && (
       <>
         <!-- Section 1: Purpose & Workbook Architecture -->
         <section class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs space-y-4">
-          <div class="flex items-center gap-2.5 text-slate-900">
-            <span class="text-xl">🎯</span>
-            <h2 class="text-lg sm:text-xl font-bold font-['Outfit',sans-serif]">
-              Purpose &amp; Design
-            </h2>
-          </div>
-          <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
-            {template.purpose}
-          </p>
+      <div class="flex items-center gap-2.5 text-slate-900">
+        <span class="text-xl">🎯</span>
+        <h2 class="text-lg sm:text-xl font-bold font-['Outfit',sans-serif]">
+          Purpose &amp; Design
+        </h2>
+      </div>
+      <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+        {template.purpose}
+      </p>
 
-          {template.slug === "emergency-fund-planner" && (
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Building your initial starter reserve from scratch? Pair this
-              target worksheet with the{" "}
-              <a
-                href="/templates/52-week-savings-challenge/"
-                class="text-emerald-700 hover:text-emerald-800 font-semibold underline"
-              >
-                52-Week Savings Challenge
-              </a>{" "}
-              to accumulate your first $1,378 through small progressive
-              deposits.
-            </p>
-          )}
-          {template.slug === "sinking-fund-planner" && (
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Prefer an easy weekly deposit schedule to pre-fund holiday gifts
-              or travel buckets? You can{" "}
-              <a
-                href="/templates/52-week-savings-challenge/"
-                class="text-emerald-700 hover:text-emerald-800 font-semibold underline"
-              >
-                Start a 52-Week Savings Plan
-              </a>{" "}
-              right alongside your sinking fund categories.
-            </p>
-          )}
-          {template.slug === "paycheck-budget" && (
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Once you allocate savings from each paycheck,{" "}
-              <a
-                href="/templates/52-week-savings-challenge/"
-                class="text-emerald-700 hover:text-emerald-800 font-semibold underline"
-              >
-                track your weekly savings
-              </a>{" "}
-              (including our biweekly 26-payday variation) to grow an extra
-              $1,378 reserve over the year.
-            </p>
-          )}
-          {(template.slug === "financial-dashboard" ||
-            template.slug === "monthly-spending-analyzer") && (
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Turn freed-up monthly cash flow into a tangible milestone using
-              our{" "}
-              <a
-                href="/templates/52-week-savings-challenge/"
-                class="text-emerald-700 hover:text-emerald-800 font-semibold underline"
-              >
-                Free Savings Challenge Template
-              </a>{" "}
-              or ring-fence irregular bills with the{" "}
-              <a
-                href="/templates/sinking-fund-planner/"
-                class="text-emerald-700 hover:text-emerald-800 font-semibold underline"
-              >
-                Sinking Fund Planner
-              </a>
-              .
-            </p>
-          )}
+      {template.slug === 'emergency-fund-planner' && (
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          Building your initial starter reserve from scratch? Pair this target worksheet with the <a href="/templates/52-week-savings-challenge/" class="text-emerald-700 hover:text-emerald-800 font-semibold underline">52-Week Savings Challenge</a> to accumulate your first $1,378 through small progressive deposits.
+        </p>
+      )}
+      {template.slug === 'sinking-fund-planner' && (
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          Prefer an easy weekly deposit schedule to pre-fund holiday gifts or travel buckets? You can <a href="/templates/52-week-savings-challenge/" class="text-emerald-700 hover:text-emerald-800 font-semibold underline">Start a 52-Week Savings Plan</a> right alongside your sinking fund categories.
+        </p>
+      )}
+      {template.slug === 'paycheck-budget' && (
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          Once you allocate savings from each paycheck, <a href="/templates/52-week-savings-challenge/" class="text-emerald-700 hover:text-emerald-800 font-semibold underline">track your weekly savings</a> (including our biweekly 26-payday variation) to grow an extra $1,378 reserve over the year.
+        </p>
+      )}
+      {(template.slug === 'financial-dashboard' || template.slug === 'monthly-spending-analyzer') && (
+        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          Turn freed-up monthly cash flow into a tangible milestone using our <a href="/templates/52-week-savings-challenge/" class="text-emerald-700 hover:text-emerald-800 font-semibold underline">Free Savings Challenge Template</a> or ring-fence irregular bills with the <a href="/templates/sinking-fund-planner/" class="text-emerald-700 hover:text-emerald-800 font-semibold underline">Sinking Fund Planner</a>.
+        </p>
+      )}
 
-          <div class="pt-2 border-t border-slate-100 space-y-2">
-            <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider font-mono">
-              Included Worksheets:
-            </h3>
-            <div class="flex flex-wrap gap-2">
-              {template.sheetNames.map((sheet) => (
-                <span class="px-3 py-1 rounded-lg text-xs font-mono font-medium bg-emerald-50 text-emerald-900 border border-emerald-200">
-                  📋 {sheet}
-                </span>
-              ))}
-            </div>
-          </div>
-        </section>
+      <div class="pt-2 border-t border-slate-100 space-y-2">
+        <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider font-mono">
+          Included Worksheets:
+        </h3>
+        <div class="flex flex-wrap gap-2">
+          {template.sheetNames.map((sheet) => (
+            <span class="px-3 py-1 rounded-lg text-xs font-mono font-medium bg-emerald-50 text-emerald-900 border border-emerald-200">
+              📋 {sheet}
+            </span>
+          ))}
+        </div>
+      </div>
+    </section>
 
-        <!-- Section 2: Key Verified Formulas & Calculations -->
-        <section class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs space-y-4">
+    <!-- Section 2: Key Verified Formulas & Calculations -->
+    <section class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs space-y-4">
+      <div class="flex items-center gap-2.5 text-slate-900">
+        <span class="text-xl">🧮</span>
+        <h2 class="text-lg sm:text-xl font-bold font-['Outfit',sans-serif]">
+          Key Formulas &amp; Calculations
+        </h2>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-600">
+        This workbook comes pre-programmed with verified Excel formulas that recalculate instantly as you update your data:
+      </p>
+      <ul class="space-y-2">
+        {template.keyFormulas.map((formula) => (
+          <li class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm text-slate-800 font-mono">
+            <span class="text-emerald-600 font-bold shrink-0">✓</span>
+            <span>{formula}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <!-- Section 3: Step-by-Step Instructions -->
+    <section class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs space-y-4">
+      <div class="flex items-center gap-2.5 text-slate-900">
+        <span class="text-xl">📝</span>
+        <h2 class="text-lg sm:text-xl font-bold font-['Outfit',sans-serif]">
+          How to Use This Spreadsheet
+        </h2>
+      </div>
+      <ol class="space-y-3">
+        {template.howToUse.map((step, idx) => (
+          <li class="flex items-start gap-3">
+            <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+              {idx + 1}
+            </span>
+            <span class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+              {step}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <!-- Section 4: Who Would Benefit -->
+    <section class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs space-y-4">
+      <div class="flex items-center gap-2.5 text-slate-900">
+        <span class="text-xl">👥</span>
+        <h2 class="text-lg sm:text-xl font-bold font-['Outfit',sans-serif]">
+          Who Benefits from This Template?
+        </h2>
+      </div>
+      <ul class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        {template.whoBenefits.map((item) => (
+          <li class="p-4 rounded-2xl bg-emerald-50/50 border border-emerald-100 text-xs sm:text-sm text-slate-800 space-y-1.5">
+            <span class="text-emerald-700 font-bold text-sm block">💡</span>
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    {exampleData && (
+      <section class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs space-y-5">
+        <div class="space-y-1">
           <div class="flex items-center gap-2.5 text-slate-900">
             <span class="text-xl">🧮</span>
             <h2 class="text-lg sm:text-xl font-bold font-['Outfit',sans-serif]">
-              Key Formulas &amp; Calculations
+              Worked Example &amp; Calculation Walkthrough
             </h2>
           </div>
-          <p class="text-xs sm:text-sm text-slate-600">
-            This workbook comes pre-programmed with verified Excel formulas that
-            recalculate instantly as you update your data:
+          <p class="text-xs sm:text-sm text-slate-600 font-medium">
+            {exampleData.scenario}
           </p>
-          <ul class="space-y-2">
-            {template.keyFormulas.map((formula) => (
-              <li class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm text-slate-800 font-mono">
-                <span class="text-emerald-600 font-bold shrink-0">✓</span>
-                <span>{formula}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <!-- Section 3: Step-by-Step Instructions -->
-        <section class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs space-y-4">
-          <div class="flex items-center gap-2.5 text-slate-900">
-            <span class="text-xl">📝</span>
-            <h2 class="text-lg sm:text-xl font-bold font-['Outfit',sans-serif]">
-              How to Use This Spreadsheet
-            </h2>
-          </div>
-          <ol class="space-y-3">
-            {template.howToUse.map((step, idx) => (
-              <li class="flex items-start gap-3">
-                <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
-                  {idx + 1}
-                </span>
-                <span class="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                  {step}
-                </span>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <!-- Section 4: Who Would Benefit -->
-        <section class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs space-y-4">
-          <div class="flex items-center gap-2.5 text-slate-900">
-            <span class="text-xl">👥</span>
-            <h2 class="text-lg sm:text-xl font-bold font-['Outfit',sans-serif]">
-              Who Benefits from This Template?
-            </h2>
-          </div>
-          <ul class="grid grid-cols-1 md:grid-cols-3 gap-3">
-            {template.whoBenefits.map((item) => (
-              <li class="p-4 rounded-2xl bg-emerald-50/50 border border-emerald-100 text-xs sm:text-sm text-slate-800 space-y-1.5">
-                <span class="text-emerald-700 font-bold text-sm block">💡</span>
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {exampleData && (
-          <section class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs space-y-5">
-            <div class="space-y-1">
-              <div class="flex items-center gap-2.5 text-slate-900">
-                <span class="text-xl">🧮</span>
-                <h2 class="text-lg sm:text-xl font-bold font-['Outfit',sans-serif]">
-                  Worked Example &amp; Calculation Walkthrough
-                </h2>
-              </div>
-              <p class="text-xs sm:text-sm text-slate-600 font-medium">
-                {exampleData.scenario}
-              </p>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">
-                  Sample Inputs
-                </h3>
-                <ul class="space-y-1.5 text-xs sm:text-sm text-slate-800 font-mono">
-                  {exampleData.inputs.map((inp) => (
-                    <li>• {inp}</li>
-                  ))}
-                </ul>
-              </div>
-              <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 space-y-2">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-800">
-                  Expected Result
-                </h3>
-                <p class="text-xs sm:text-sm text-emerald-950 font-semibold leading-relaxed">
-                  {exampleData.outcome}
-                </p>
-              </div>
-            </div>
-
-            <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80 text-xs text-amber-900 space-y-1">
-              <strong>Assumptions &amp; Limitations:</strong>
-              <p class="leading-relaxed">
-                {exampleData.limitations} Published for educational and personal
-                planning purposes only; not financial or tax advice.
-              </p>
-            </div>
-          </section>
-        )}
-
-        <!-- SECOND CTA BLOCK: Prefer not to use a spreadsheet? -->
-        <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-50 border border-emerald-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
-          <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 text-base shadow-xs">
-              💻
-            </div>
-            <div>
-              <p class="text-xs sm:text-sm font-bold text-slate-900 font-['Outfit',sans-serif]">
-                Prefer not to use a spreadsheet?
-              </p>
-              <p class="text-xs text-slate-600">
-                Track this free in your browser with zero setup or sign-up.
-              </p>
-            </div>
-          </div>
-          <a
-            href={appTargetUrl}
-            data-template-id={template.slug}
-            class="template-to-app-btn shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] transition-all shadow-xs cursor-pointer"
-          >
-            <span>Track Free in Browser &rarr;</span>
-          </a>
         </div>
 
-        <!-- Related Financial Templates Internal Links (Immediately before FAQ) -->
-        <section class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs space-y-4">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2.5 text-slate-900">
-              <span class="text-xl">🔗</span>
-              <h2 class="text-lg sm:text-xl font-bold font-['Outfit',sans-serif]">
-                Related Financial Templates
-              </h2>
-            </div>
-            <a
-              href="/templates/"
-              class="text-xs font-semibold text-emerald-700 hover:underline"
-            >
-              View All Templates &rarr;
-            </a>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Sample Inputs</h3>
+            <ul class="space-y-1.5 text-xs sm:text-sm text-slate-800 font-mono">
+              {exampleData.inputs.map((inp) => (
+                <li>• {inp}</li>
+              ))}
+            </ul>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {relatedTemplates.map((rel) => (
-              <a
-                href={`/templates/${rel.slug}/`}
-                class="p-4 rounded-2xl bg-slate-50 hover:bg-emerald-50/50 border border-slate-200 hover:border-emerald-300 transition-all group space-y-1 block"
-              >
-                <div class="font-bold text-xs sm:text-sm text-slate-900 group-hover:text-emerald-800 transition-colors">
-                  {rel.title}
-                </div>
-                <p class="text-[11px] text-slate-600 leading-snug">
-                  {rel.desc}
-                </p>
-              </a>
-            ))}
+          <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 space-y-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-800">Expected Result</h3>
+            <p class="text-xs sm:text-sm text-emerald-950 font-semibold leading-relaxed">
+              {exampleData.outcome}
+            </p>
           </div>
-        </section>
+        </div>
 
-        <!-- Section 5: Frequently Asked Questions -->
-        <section class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs space-y-4">
-          <div class="flex items-center gap-2.5 text-slate-900">
-            <span class="text-xl">❓</span>
-            <h2 class="text-lg sm:text-xl font-bold font-['Outfit',sans-serif]">
-              Frequently Asked Questions
-            </h2>
+        <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80 text-xs text-amber-900 space-y-1">
+          <strong>Assumptions &amp; Limitations:</strong>
+          <p class="leading-relaxed">{exampleData.limitations} Published for educational and personal planning purposes only; not financial or tax advice.</p>
+        </div>
+      </section>
+    )}
+
+    <!-- SECOND CTA BLOCK: Prefer not to use a spreadsheet? -->
+    <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-50 border border-emerald-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 text-base shadow-xs">
+          💻
+        </div>
+        <div>
+          <p class="text-xs sm:text-sm font-bold text-slate-900 font-['Outfit',sans-serif]">
+            Prefer not to use a spreadsheet?
+          </p>
+          <p class="text-xs text-slate-600">
+            Track this free in your browser with zero setup or sign-up.
+          </p>
+        </div>
+      </div>
+      <a
+        href={appTargetUrl}
+        data-template-id={template.slug}
+        class="template-to-app-btn shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 active:scale-[0.98] transition-all shadow-xs cursor-pointer"
+      >
+        <span>Track Free in Browser &rarr;</span>
+      </a>
+    </div>
+
+    <!-- Related Financial Templates Internal Links (Immediately before FAQ) -->
+    <section class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5 text-slate-900">
+          <span class="text-xl">🔗</span>
+          <h2 class="text-lg sm:text-xl font-bold font-['Outfit',sans-serif]">
+            Related Financial Templates
+          </h2>
+        </div>
+        <a href="/templates/" class="text-xs font-semibold text-emerald-700 hover:underline">
+          View All Templates &rarr;
+        </a>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        {relatedTemplates.map((rel) => (
+          <a
+            href={`/templates/${rel.slug}/`}
+            class="p-4 rounded-2xl bg-slate-50 hover:bg-emerald-50/50 border border-slate-200 hover:border-emerald-300 transition-all group space-y-1 block"
+          >
+            <div class="font-bold text-xs sm:text-sm text-slate-900 group-hover:text-emerald-800 transition-colors">
+              {rel.title}
+            </div>
+            <p class="text-[11px] text-slate-600 leading-snug">
+              {rel.desc}
+            </p>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- Section 5: Frequently Asked Questions -->
+    <section class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-xs space-y-4">
+      <div class="flex items-center gap-2.5 text-slate-900">
+        <span class="text-xl">❓</span>
+        <h2 class="text-lg sm:text-xl font-bold font-['Outfit',sans-serif]">
+          Frequently Asked Questions
+        </h2>
+      </div>
+      <div class="space-y-3">
+        {template.faq.map((item) => (
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <h3 class="font-bold text-xs sm:text-sm text-slate-900">
+              {item.question}
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              {item.answer}
+            </p>
           </div>
-          <div class="space-y-3">
-            {template.faq.map((item) => (
-              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
-                <h3 class="font-bold text-xs sm:text-sm text-slate-900">
-                  {item.question}
-                </h3>
-                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  {item.answer}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
+        ))}
+      </div>
+    </section>
       </>
     )}
 
@@ -2643,8 +1575,7 @@ const pin2ShareUrl =
           Download {template.fileName}
         </div>
         <p class="text-xs text-slate-300">
-          100% free • Microsoft Excel &amp; Google Sheets compatible • No signup
-          needed
+          100% free • Microsoft Excel &amp; Google Sheets compatible • No signup needed
         </p>
       </div>
       <div class="flex items-center gap-2.5 shrink-0">
@@ -2655,71 +1586,41 @@ const pin2ShareUrl =
         >
           Download Now (.xlsx)
         </a>
-        {template.slug === "5000-savings-challenge" && (
+        {template.slug === '5000-savings-challenge' && (
           <a
             href="/templates/5000-Savings-Challenge-2027.pdf"
             download="5000-Savings-Challenge-2027.pdf"
             class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-slate-900 bg-white hover:bg-slate-50 active:scale-[0.98] transition-all border border-slate-300 shadow-xs cursor-pointer"
             aria-label="Download $5,000 Savings Challenge 2027 Printable PDF"
           >
-            <svg
-              class="w-4 h-4 shrink-0"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-              />
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
             <span>Download Printable PDF</span>
           </a>
         )}
-        {template.slug === "10000-savings-challenge" && (
+        {template.slug === '10000-savings-challenge' && (
           <a
             href="/templates/10000-Savings-Challenge-2027.pdf"
             download="10000-Savings-Challenge-2027.pdf"
             class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-slate-900 bg-white hover:bg-slate-50 active:scale-[0.98] transition-all border border-slate-300 shadow-xs cursor-pointer"
             aria-label="Download $10,000 Savings Challenge 2027 Printable PDF"
           >
-            <svg
-              class="w-4 h-4 shrink-0"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-              />
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
             <span>Download Printable PDF</span>
           </a>
         )}
-        {template.slug === "biweekly-savings-challenge" && (
+        {template.slug === 'biweekly-savings-challenge' && (
           <a
             href="/templates/Biweekly-Savings-Challenge-2027.pdf"
             download="Biweekly-Savings-Challenge-2027.pdf"
             class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-slate-900 bg-white hover:bg-slate-50 active:scale-[0.98] transition-all border border-slate-300 shadow-xs cursor-pointer"
             aria-label="Download Biweekly Savings Challenge 2027 Printable PDF"
           >
-            <svg
-              class="w-4 h-4 shrink-0"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-              />
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
             <span>Download Printable PDF</span>
           </a>
@@ -2738,20 +1639,15 @@ const pin2ShareUrl =
   <script is:inline>
     // GA4 Template to App Event Tracking
     try {
-      var appBtns = document.querySelectorAll(".template-to-app-btn");
+      var appBtns = document.querySelectorAll('.template-to-app-btn');
       if (appBtns && appBtns.length > 0) {
-        appBtns.forEach(function (btn) {
+        appBtns.forEach(function(btn) {
           if (!btn) return;
-          btn.addEventListener("click", function () {
+          btn.addEventListener('click', function() {
             try {
-              var templateId = btn.getAttribute("data-template-id") || "";
-              if (
-                typeof window !== "undefined" &&
-                typeof window.gtag === "function"
-              ) {
-                window.gtag("event", "template_to_app", {
-                  template_id: templateId,
-                });
+              var templateId = btn.getAttribute('data-template-id') || '';
+              if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
+                window.gtag('event', 'template_to_app', { template_id: templateId });
               }
             } catch (_) {}
           });
@@ -2760,363 +1656,282 @@ const pin2ShareUrl =
     } catch (_) {}
   </script>
 
-  {template.slug === "debt-snowball" && <script is:inline>
-    // Interactive Debt Snowball Calculator (only on debt-snowball)
-    (function initSnowballCalculator() {
-      try {
-        var calcSection = document.getElementById(
-          "interactive-snowball-calculator",
-        );
-        var tbody = document.getElementById("snowball-debts-body");
-        var extraInput = document.getElementById("input-snowball-extra");
-        if (!calcSection || !tbody || !extraInput) return;
+  {template.slug === 'debt-snowball' && (
+    <script is:inline>
+      // Interactive Debt Snowball Calculator (only on debt-snowball)
+      (function initSnowballCalculator() {
+        try {
+          var calcSection = document.getElementById('interactive-snowball-calculator');
+          var tbody = document.getElementById('snowball-debts-body');
+          var extraInput = document.getElementById('input-snowball-extra');
+          if (!calcSection || !tbody || !extraInput) return;
 
-        var btnAdd = document.getElementById("btn-add-snowball-debt");
-        var resultMonths = document.getElementById("calc-result-months");
-        var resultDate = document.getElementById("calc-result-date");
-        var resultInterest = document.getElementById("calc-result-interest");
-        var resultSaved = document.getElementById("calc-result-saved");
-        var timelineList = document.getElementById("calc-timeline-list");
+          var btnAdd = document.getElementById('btn-add-snowball-debt');
+          var resultMonths = document.getElementById('calc-result-months');
+          var resultDate = document.getElementById('calc-result-date');
+          var resultInterest = document.getElementById('calc-result-interest');
+          var resultSaved = document.getElementById('calc-result-saved');
+          var timelineList = document.getElementById('calc-timeline-list');
 
-        function recalculateSnowball() {
-          try {
-            if (!tbody) return;
-            var rows = tbody.querySelectorAll(".debt-row");
-            var debts = [];
-            if (rows) {
-              rows.forEach(function (r) {
-                var nameEl = r.querySelector(".debt-name");
-                var balEl = r.querySelector(".debt-balance");
-                var rateEl = r.querySelector(".debt-rate");
-                var minEl = r.querySelector(".debt-min");
-
-                var name = nameEl && nameEl.value ? nameEl.value : "Debt";
-                var balance = balEl ? parseFloat(balEl.value) || 0 : 0;
-                var rate = rateEl ? parseFloat(rateEl.value) || 0 : 0;
-                var minPay = minEl ? parseFloat(minEl.value) || 0 : 0;
-                if (balance > 0 && minPay > 0) {
-                  debts.push({
-                    name: name,
-                    balance: balance,
-                    rate: rate,
-                    minPay: minPay,
-                  });
-                }
-              });
-            }
-
-            var extra =
-              extraInput && extraInput.value
-                ? parseFloat(extraInput.value) || 0
-                : 0;
-            if (debts.length === 0) {
-              if (resultMonths) resultMonths.textContent = "0 Months";
-              if (resultInterest) resultInterest.textContent = "$0";
-              if (resultSaved) resultSaved.textContent = "$0";
-              return;
-            }
-
-            // Snowball: Sort by balance ascending
-            debts.sort(function (a, b) {
-              return a.balance - b.balance;
-            });
-
-            // Simulate Snowball
-            var simDebts = debts.map(function (d) {
-              return {
-                name: d.name,
-                balance: d.balance,
-                rate: d.rate,
-                minPay: d.minPay,
-                paidOffMonth: 0,
-              };
-            });
-
-            var month = 0;
-            var totalInterestPaid = 0;
-            var maxMonths = 360;
-
-            while (month < maxMonths) {
-              var activeDebts = simDebts.filter(function (d) {
-                return d.balance > 0;
-              });
-              if (activeDebts.length === 0) break;
-              month++;
-
-              var freedSnowball = extra;
-              simDebts.forEach(function (d) {
-                if (d.balance <= 0) {
-                  freedSnowball += d.minPay;
-                }
-              });
-
-              // Accrue interest on all active debts
-              activeDebts.forEach(function (d) {
-                var monthlyInterest = d.balance * (d.rate / 100 / 12);
-                totalInterestPaid += monthlyInterest;
-                d.balance += monthlyInterest;
-              });
-
-              // Pay minimums first
-              activeDebts.forEach(function (d) {
-                var payment = Math.min(d.balance, d.minPay);
-                d.balance -= payment;
-                if (d.balance <= 0.01 && d.paidOffMonth === 0) {
-                  d.paidOffMonth = month;
-                }
-              });
-
-              // Apply all freed-up snowball cash to the smallest remaining balance
-              var targetDebt = activeDebts.find(function (d) {
-                return d.balance > 0.01;
-              });
-              if (targetDebt && freedSnowball > 0) {
-                var snowPayment = Math.min(targetDebt.balance, freedSnowball);
-                targetDebt.balance -= snowPayment;
-                if (
-                  targetDebt.balance <= 0.01 &&
-                  targetDebt.paidOffMonth === 0
-                ) {
-                  targetDebt.paidOffMonth = month;
-                }
-              }
-            }
-
-            // Simulate minimums only for baseline comparison
-            var minDebts = debts.map(function (d) {
-              return { balance: d.balance, rate: d.rate, minPay: d.minPay };
-            });
-            var minMonth = 0;
-            var minInterest = 0;
-            while (minMonth < maxMonths) {
-              var act = minDebts.filter(function (d) {
-                return d.balance > 0;
-              });
-              if (act.length === 0) break;
-              minMonth++;
-              act.forEach(function (d) {
-                var intCost = d.balance * (d.rate / 100 / 12);
-                minInterest += intCost;
-                d.balance += intCost;
-                d.balance -= Math.min(d.balance, d.minPay);
-              });
-            }
-
-            var saved = Math.max(0, minInterest - totalInterestPaid);
-
-            if (resultMonths) resultMonths.textContent = month + " Months";
-            if (resultInterest)
-              resultInterest.textContent =
-                "$" + Math.round(totalInterestPaid).toLocaleString();
-            if (resultSaved)
-              resultSaved.textContent =
-                "$" + Math.round(saved).toLocaleString();
-
-            var estDate = new Date();
-            estDate.setMonth(estDate.getMonth() + month);
-            var dateStr = estDate.toLocaleDateString("en-US", {
-              month: "short",
-              year: "numeric",
-            });
-            if (resultDate) resultDate.textContent = "Debt-Free by " + dateStr;
-
-            if (timelineList) {
-              timelineList.innerHTML = simDebts
-                .map(function (d, idx) {
-                  var m = d.paidOffMonth || month;
-                  return (
-                    '<div class="flex items-center justify-between p-2 rounded-xl bg-white border border-slate-200/80">' +
-                    "<span><strong>#" +
-                    (idx + 1) +
-                    " " +
-                    d.name +
-                    "</strong></span>" +
-                    '<span class="font-mono text-emerald-800 font-bold">Paid off in Month ' +
-                    m +
-                    "</span>" +
-                    "</div>"
-                  );
-                })
-                .join("");
-            }
-          } catch (_) {}
-        }
-
-        tbody.addEventListener("input", recalculateSnowball);
-        extraInput.addEventListener("input", recalculateSnowball);
-
-        tbody.addEventListener("click", function (e) {
-          try {
-            if (
-              e &&
-              e.target &&
-              e.target.classList &&
-              e.target.classList.contains("btn-remove-row")
-            ) {
-              var row = e.target.closest(".debt-row");
-              if (row && tbody.querySelectorAll(".debt-row").length > 1) {
-                row.remove();
-                recalculateSnowball();
-              }
-            }
-          } catch (_) {}
-        });
-
-        if (btnAdd) {
-          btnAdd.addEventListener("click", function () {
+          function recalculateSnowball() {
             try {
-              var tr = document.createElement("tr");
-              tr.className = "debt-row";
-              tr.innerHTML =
-                '<td class="py-2 px-2"><input type="text" class="debt-name w-full p-2 rounded-lg border border-slate-200 font-medium" value="Personal Loan" /></td>' +
-                '<td class="py-2 px-2"><input type="number" class="debt-balance w-28 p-2 rounded-lg border border-slate-200 font-mono font-bold" value="1500" min="0" step="any" /></td>' +
-                '<td class="py-2 px-2"><input type="number" class="debt-rate w-24 p-2 rounded-lg border border-slate-200 font-mono" value="10" min="0" max="100" step="any" /></td>' +
-                '<td class="py-2 px-2"><input type="number" class="debt-min w-24 p-2 rounded-lg border border-slate-200 font-mono" value="60" min="1" step="any" /></td>' +
-                '<td class="py-2 px-2 text-center"><button type="button" class="btn-remove-row text-slate-400 hover:text-rose-600 px-2 py-1 font-bold">✕</button></td>';
-              tbody.appendChild(tr);
-              recalculateSnowball();
+              if (!tbody) return;
+              var rows = tbody.querySelectorAll('.debt-row');
+              var debts = [];
+              if (rows) {
+                rows.forEach(function(r) {
+                  var nameEl = r.querySelector('.debt-name');
+                  var balEl = r.querySelector('.debt-balance');
+                  var rateEl = r.querySelector('.debt-rate');
+                  var minEl = r.querySelector('.debt-min');
+
+                  var name = (nameEl && nameEl.value) ? nameEl.value : 'Debt';
+                  var balance = balEl ? (parseFloat(balEl.value) || 0) : 0;
+                  var rate = rateEl ? (parseFloat(rateEl.value) || 0) : 0;
+                  var minPay = minEl ? (parseFloat(minEl.value) || 0) : 0;
+                  if (balance > 0 && minPay > 0) {
+                    debts.push({ name: name, balance: balance, rate: rate, minPay: minPay });
+                  }
+                });
+              }
+
+              var extra = (extraInput && extraInput.value) ? (parseFloat(extraInput.value) || 0) : 0;
+              if (debts.length === 0) {
+                if (resultMonths) resultMonths.textContent = '0 Months';
+                if (resultInterest) resultInterest.textContent = '$0';
+                if (resultSaved) resultSaved.textContent = '$0';
+                return;
+              }
+
+              // Snowball: Sort by balance ascending
+              debts.sort(function(a, b) { return a.balance - b.balance; });
+
+              // Simulate Snowball
+              var simDebts = debts.map(function(d) {
+                return { name: d.name, balance: d.balance, rate: d.rate, minPay: d.minPay, paidOffMonth: 0 };
+              });
+
+              var month = 0;
+              var totalInterestPaid = 0;
+              var maxMonths = 360;
+
+              while (month < maxMonths) {
+                var activeDebts = simDebts.filter(function(d) { return d.balance > 0; });
+                if (activeDebts.length === 0) break;
+                month++;
+
+                var freedSnowball = extra;
+                simDebts.forEach(function(d) {
+                  if (d.balance <= 0) {
+                    freedSnowball += d.minPay;
+                  }
+                });
+
+                // Accrue interest on all active debts
+                activeDebts.forEach(function(d) {
+                  var monthlyInterest = d.balance * (d.rate / 100 / 12);
+                  totalInterestPaid += monthlyInterest;
+                  d.balance += monthlyInterest;
+                });
+
+                // Pay minimums first
+                activeDebts.forEach(function(d) {
+                  var payment = Math.min(d.balance, d.minPay);
+                  d.balance -= payment;
+                  if (d.balance <= 0.01 && d.paidOffMonth === 0) {
+                    d.paidOffMonth = month;
+                  }
+                });
+
+                // Apply all freed-up snowball cash to the smallest remaining balance
+                var targetDebt = activeDebts.find(function(d) { return d.balance > 0.01; });
+                if (targetDebt && freedSnowball > 0) {
+                  var snowPayment = Math.min(targetDebt.balance, freedSnowball);
+                  targetDebt.balance -= snowPayment;
+                  if (targetDebt.balance <= 0.01 && targetDebt.paidOffMonth === 0) {
+                    targetDebt.paidOffMonth = month;
+                  }
+                }
+              }
+
+              // Simulate minimums only for baseline comparison
+              var minDebts = debts.map(function(d) {
+                return { balance: d.balance, rate: d.rate, minPay: d.minPay };
+              });
+              var minMonth = 0;
+              var minInterest = 0;
+              while (minMonth < maxMonths) {
+                var act = minDebts.filter(function(d) { return d.balance > 0; });
+                if (act.length === 0) break;
+                minMonth++;
+                act.forEach(function(d) {
+                  var intCost = d.balance * (d.rate / 100 / 12);
+                  minInterest += intCost;
+                  d.balance += intCost;
+                  d.balance -= Math.min(d.balance, d.minPay);
+                });
+              }
+
+              var saved = Math.max(0, minInterest - totalInterestPaid);
+
+              if (resultMonths) resultMonths.textContent = month + ' Months';
+              if (resultInterest) resultInterest.textContent = '$' + Math.round(totalInterestPaid).toLocaleString();
+              if (resultSaved) resultSaved.textContent = '$' + Math.round(saved).toLocaleString();
+
+              var estDate = new Date();
+              estDate.setMonth(estDate.getMonth() + month);
+              var dateStr = estDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+              if (resultDate) resultDate.textContent = 'Debt-Free by ' + dateStr;
+
+              if (timelineList) {
+                timelineList.innerHTML = simDebts.map(function(d, idx) {
+                  var m = d.paidOffMonth || month;
+                  return '<div class="flex items-center justify-between p-2 rounded-xl bg-white border border-slate-200/80">' +
+                    '<span><strong>#' + (idx + 1) + ' ' + d.name + '</strong></span>' +
+                    '<span class="font-mono text-emerald-800 font-bold">Paid off in Month ' + m + '</span>' +
+                  '</div>';
+                }).join('');
+              }
+            } catch (_) {}
+          }
+
+          tbody.addEventListener('input', recalculateSnowball);
+          extraInput.addEventListener('input', recalculateSnowball);
+
+          tbody.addEventListener('click', function(e) {
+            try {
+              if (e && e.target && e.target.classList && e.target.classList.contains('btn-remove-row')) {
+                var row = e.target.closest('.debt-row');
+                if (row && tbody.querySelectorAll('.debt-row').length > 1) {
+                  row.remove();
+                  recalculateSnowball();
+                }
+              }
             } catch (_) {}
           });
-        }
 
-        recalculateSnowball();
-      } catch (_) {}
-    })();
-  </script>}
+          if (btnAdd) {
+            btnAdd.addEventListener('click', function() {
+              try {
+                var tr = document.createElement('tr');
+                tr.className = 'debt-row';
+                tr.innerHTML = '<td class="py-2 px-2"><input type="text" class="debt-name w-full p-2 rounded-lg border border-slate-200 font-medium" value="Personal Loan" /></td>' +
+                  '<td class="py-2 px-2"><input type="number" class="debt-balance w-28 p-2 rounded-lg border border-slate-200 font-mono font-bold" value="1500" min="0" step="any" /></td>' +
+                  '<td class="py-2 px-2"><input type="number" class="debt-rate w-24 p-2 rounded-lg border border-slate-200 font-mono" value="10" min="0" max="100" step="any" /></td>' +
+                  '<td class="py-2 px-2"><input type="number" class="debt-min w-24 p-2 rounded-lg border border-slate-200 font-mono" value="60" min="1" step="any" /></td>' +
+                  '<td class="py-2 px-2 text-center"><button type="button" class="btn-remove-row text-slate-400 hover:text-rose-600 px-2 py-1 font-bold">✕</button></td>';
+                tbody.appendChild(tr);
+                recalculateSnowball();
+              } catch (_) {}
+            });
+          }
 
-  {template.slug === "52-week-savings-challenge" && <script is:inline>
-    // Interactive 52-Week Savings Calculator (only on 52-week-savings-challenge)
-    (function initSavingsChallengeCalculator() {
-      try {
-        var calcSection = document.getElementById(
-          "interactive-challenge-calculator",
-        );
-        var inputStart = document.getElementById("input-challenge-start");
-        var inputStep = document.getElementById("input-challenge-step");
-        var btnStandard = document.getElementById("btn-mode-standard");
-        var btnReverse = document.getElementById("btn-mode-reverse");
-        var totalDisplay = document.getElementById("calc-challenge-total");
-        var avgDisplay = document.getElementById("calc-challenge-avg");
-        var peakDisplay = document.getElementById("calc-challenge-peak");
-        var peakLabel = document.getElementById("calc-challenge-peak-label");
-        var tbody = document.getElementById("challenge-schedule-body");
+          recalculateSnowball();
+        } catch (_) {}
+      })();
+    </script>
+  )}
 
-        if (!calcSection || !inputStart || !inputStep || !tbody) return;
+  {template.slug === '52-week-savings-challenge' && (
+    <script is:inline>
+      // Interactive 52-Week Savings Calculator (only on 52-week-savings-challenge)
+      (function initSavingsChallengeCalculator() {
+        try {
+          var calcSection = document.getElementById('interactive-challenge-calculator');
+          var inputStart = document.getElementById('input-challenge-start');
+          var inputStep = document.getElementById('input-challenge-step');
+          var btnStandard = document.getElementById('btn-mode-standard');
+          var btnReverse = document.getElementById('btn-mode-reverse');
+          var totalDisplay = document.getElementById('calc-challenge-total');
+          var avgDisplay = document.getElementById('calc-challenge-avg');
+          var peakDisplay = document.getElementById('calc-challenge-peak');
+          var peakLabel = document.getElementById('calc-challenge-peak-label');
+          var tbody = document.getElementById('challenge-schedule-body');
 
-        var isReverse = false;
+          if (!calcSection || !inputStart || !inputStep || !tbody) return;
 
-        function formatMoney(num) {
-          return (
-            "$" +
-            (Number(num) || 0).toLocaleString("en-US", {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2,
-            })
-          );
-        }
+          var isReverse = false;
 
-        function renderChallenge() {
-          try {
-            var start = parseFloat(inputStart.value);
-            if (isNaN(start) || start <= 0) start = 1;
-            var step = parseFloat(inputStep.value);
-            if (isNaN(step) || step < 0) step = 1;
+          function formatMoney(num) {
+            return '$' + (Number(num) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          }
 
-            var total = 0;
-            var rowsHtml = "";
-            var weeklyAmounts = [];
+          function renderChallenge() {
+            try {
+              var start = parseFloat(inputStart.value);
+              if (isNaN(start) || start <= 0) start = 1;
+              var step = parseFloat(inputStep.value);
+              if (isNaN(step) || step < 0) step = 1;
 
-            if (!isReverse) {
-              // Standard: Week 1 is start, each subsequent week adds step
-              for (var w = 1; w <= 52; w++) {
-                var amount = start + (w - 1) * step;
-                weeklyAmounts.push(amount);
-                total += amount;
+              var total = 0;
+              var rowsHtml = '';
+              var weeklyAmounts = [];
+
+              if (!isReverse) {
+                // Standard: Week 1 is start, each subsequent week adds step
+                for (var w = 1; w <= 52; w++) {
+                  var amount = start + (w - 1) * step;
+                  weeklyAmounts.push(amount);
+                  total += amount;
+                }
+              } else {
+                // Reverse: Week 1 is largest deposit, descending by step
+                var maxDeposit = start + 51 * step;
+                for (var w = 1; w <= 52; w++) {
+                  var amount = maxDeposit - (w - 1) * step;
+                  weeklyAmounts.push(amount);
+                  total += amount;
+                }
               }
-            } else {
-              // Reverse: Week 1 is largest deposit, descending by step
-              var maxDeposit = start + 51 * step;
-              for (var w = 1; w <= 52; w++) {
-                var amount = maxDeposit - (w - 1) * step;
-                weeklyAmounts.push(amount);
-                total += amount;
+
+              var cumulative = 0;
+              for (var i = 0; i < 52; i++) {
+                var wk = i + 1;
+                var dep = weeklyAmounts[i];
+                cumulative += dep;
+                var quarter = wk <= 13 ? 'Q1' : wk <= 26 ? 'Q2' : wk <= 39 ? 'Q3' : 'Q4';
+                var qClass = wk <= 13 ? 'bg-sky-50 text-sky-700' : wk <= 26 ? 'bg-teal-50 text-teal-700' : wk <= 39 ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700';
+
+                rowsHtml += '<tr class="hover:bg-slate-50 transition-colors">' +
+                  '<td class="py-2 px-3 font-bold text-slate-800">Week ' + wk + '</td>' +
+                  '<td class="py-2 px-3 text-right font-medium text-slate-900">' + formatMoney(dep) + '</td>' +
+                  '<td class="py-2 px-3 text-right font-bold text-emerald-800">' + formatMoney(cumulative) + '</td>' +
+                  '<td class="py-2 px-3 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-bold ' + qClass + '">' + quarter + '</span></td>' +
+                  '</tr>';
               }
-            }
 
-            var cumulative = 0;
-            for (var i = 0; i < 52; i++) {
-              var wk = i + 1;
-              var dep = weeklyAmounts[i];
-              cumulative += dep;
-              var quarter =
-                wk <= 13 ? "Q1" : wk <= 26 ? "Q2" : wk <= 39 ? "Q3" : "Q4";
-              var qClass =
-                wk <= 13
-                  ? "bg-sky-50 text-sky-700"
-                  : wk <= 26
-                    ? "bg-teal-50 text-teal-700"
-                    : wk <= 39
-                      ? "bg-amber-50 text-amber-700"
-                      : "bg-emerald-50 text-emerald-700";
+              tbody.innerHTML = rowsHtml;
+              if (totalDisplay) totalDisplay.textContent = formatMoney(total);
+              if (avgDisplay) avgDisplay.textContent = formatMoney(total / 52);
+              if (peakDisplay) peakDisplay.textContent = formatMoney(weeklyAmounts[51]);
+              if (peakLabel) peakLabel.textContent = isReverse ? 'Week 52 final deposit (easiest week!)' : 'Week 52 final deposit (peak week)';
+            } catch (_) {}
+          }
 
-              rowsHtml +=
-                '<tr class="hover:bg-slate-50 transition-colors">' +
-                '<td class="py-2 px-3 font-bold text-slate-800">Week ' +
-                wk +
-                "</td>" +
-                '<td class="py-2 px-3 text-right font-medium text-slate-900">' +
-                formatMoney(dep) +
-                "</td>" +
-                '<td class="py-2 px-3 text-right font-bold text-emerald-800">' +
-                formatMoney(cumulative) +
-                "</td>" +
-                '<td class="py-2 px-3 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-bold ' +
-                qClass +
-                '">' +
-                quarter +
-                "</span></td>" +
-                "</tr>";
-            }
+          if (btnStandard && btnReverse) {
+            btnStandard.addEventListener('click', function() {
+              isReverse = false;
+              btnStandard.className = 'py-1.5 px-2 rounded-lg text-xs font-bold transition-all bg-white text-emerald-800 shadow-2xs cursor-pointer';
+              btnReverse.className = 'py-1.5 px-2 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900 cursor-pointer';
+              renderChallenge();
+            });
 
-            tbody.innerHTML = rowsHtml;
-            if (totalDisplay) totalDisplay.textContent = formatMoney(total);
-            if (avgDisplay) avgDisplay.textContent = formatMoney(total / 52);
-            if (peakDisplay)
-              peakDisplay.textContent = formatMoney(weeklyAmounts[51]);
-            if (peakLabel)
-              peakLabel.textContent = isReverse
-                ? "Week 52 final deposit (easiest week!)"
-                : "Week 52 final deposit (peak week)";
-          } catch (_) {}
-        }
+            btnReverse.addEventListener('click', function() {
+              isReverse = true;
+              btnReverse.className = 'py-1.5 px-2 rounded-lg text-xs font-bold transition-all bg-white text-emerald-800 shadow-2xs cursor-pointer';
+              btnStandard.className = 'py-1.5 px-2 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900 cursor-pointer';
+              renderChallenge();
+            });
+          }
 
-        if (btnStandard && btnReverse) {
-          btnStandard.addEventListener("click", function () {
-            isReverse = false;
-            btnStandard.className =
-              "py-1.5 px-2 rounded-lg text-xs font-bold transition-all bg-white text-emerald-800 shadow-2xs cursor-pointer";
-            btnReverse.className =
-              "py-1.5 px-2 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900 cursor-pointer";
-            renderChallenge();
-          });
+          inputStart.addEventListener('input', renderChallenge);
+          inputStep.addEventListener('input', renderChallenge);
 
-          btnReverse.addEventListener("click", function () {
-            isReverse = true;
-            btnReverse.className =
-              "py-1.5 px-2 rounded-lg text-xs font-bold transition-all bg-white text-emerald-800 shadow-2xs cursor-pointer";
-            btnStandard.className =
-              "py-1.5 px-2 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900 cursor-pointer";
-            renderChallenge();
-          });
-        }
-
-        inputStart.addEventListener("input", renderChallenge);
-        inputStep.addEventListener("input", renderChallenge);
-
-        renderChallenge();
-      } catch (_) {}
-    })();
-  </script>}
+          renderChallenge();
+        } catch (_) {}
+      })();
+    </script>
+  )}
 
   <Footer />
 </Layout>
