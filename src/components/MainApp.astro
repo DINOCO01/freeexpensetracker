@@ -4417,6 +4417,7 @@ const currencyLabel = currencyLabels[locale] || 'Change Currency';
     markUserHasSavedData();
     syncRestoreSampleVisibility();
     trackFormComplete('savings_goal', { form_type: 'goal' });
+    pendingTemplatePrefillId = null;
     inputGoalName.value = '';
     inputGoalTarget.value = '';
     inputGoalCurrent.value = '';
@@ -5228,17 +5229,9 @@ const currencyLabel = currencyLabels[locale] || 'Change Currency';
     return billSplitterInitPromise;
   }
 
-  function setManualGoalFormVisibility(show: boolean) {
-    const sectionAddGoal = document.getElementById('section-add-goal');
-    const mobileAddGoalBtn = document.getElementById('mobile-btn-scroll-to-add-goal');
-    if (sectionAddGoal) sectionAddGoal.classList.toggle('hidden', !show);
-    if (mobileAddGoalBtn) mobileAddGoalBtn.classList.toggle('hidden', !show);
-  }
+  let pendingTemplatePrefillId: string | null = null;
 
   function switchTab(tabId: string) {
-    if (tabId === 'targets') {
-      setManualGoalFormVisibility(true);
-    }
     if (tabId === 'split') {
       void ensureBillSplitterLoaded();
     }
@@ -5391,44 +5384,19 @@ const currencyLabel = currencyLabels[locale] || 'Change Currency';
                   }
                 } else if (mappedTab === 'targets') {
                   if (p === 'emergency-fund') {
-                    var efundCard = document.getElementById('target-efund-3mo');
-                    var cardParent = efundCard ? efundCard.closest('div') : null;
-                    if (cardParent && typeof cardParent.scrollIntoView === 'function') {
-                      cardParent.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    }
-                  } else if (p === '10000-savings-challenge') {
-                    setManualGoalFormVisibility(false);
-                    var existing10k = goals.findIndex(function(g) { return g.name.toLowerCase() === '$10,000 savings challenge'; });
-                    if (existing10k === -1) {
-                      goals.push({
-                        id: 'goal_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
-                        name: '$10,000 Savings Challenge',
-                        target: 10000,
-                        current: 0,
-                        initialAmount: 0,
-                        monthly: 833,
-                        contributions: []
-                      });
-                      saveGoalsStorage(goals);
-                      renderAll();
-                    }
-                    var goalsGrid10k = document.getElementById('goals-container');
-                    if (goalsGrid10k && typeof goalsGrid10k.scrollIntoView === 'function') {
-                      goalsGrid10k.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    }
+                    prefillSavingsGoalForm('emergency-fund');
                   } else if (p === 'savings-challenge') {
-                    var goalNameInput = document.getElementById('input-goal-name');
-                    var goalTargetInput = document.getElementById('input-goal-target');
-                    var goalCurrentInput = document.getElementById('input-goal-current');
-                    var goalMonthlyInput = document.getElementById('input-goal-monthly');
-                    if (goalNameInput) goalNameInput.value = '52-Week Challenge';
-                    if (goalTargetInput) goalTargetInput.value = '1378';
-                    if (goalCurrentInput && !goalCurrentInput.value) goalCurrentInput.value = '0';
-                    if (goalMonthlyInput && !goalMonthlyInput.value) goalMonthlyInput.value = '115';
-                    var formGoal = document.getElementById('form-add-goal');
-                    if (formGoal && typeof formGoal.scrollIntoView === 'function') {
-                      formGoal.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    }
+                    prefillSavingsGoalForm('52-week-savings-challenge');
+                  } else if (p === 'retirement') {
+                    prefillSavingsGoalForm('401k-retirement');
+                  } else if (p === 'roth-ira') {
+                    prefillSavingsGoalForm('roth-ira');
+                  } else if (p === 'sinking-fund') {
+                    prefillSavingsGoalForm('sinking-fund');
+                  } else if (p === 'net-worth') {
+                    prefillSavingsGoalForm('net-worth');
+                  } else if (p && SAVINGS_TEMPLATES[p]) {
+                    prefillSavingsGoalForm(p);
                   } else {
                     var tabTargets = document.getElementById('tab-view-targets');
                     if (tabTargets && typeof tabTargets.scrollIntoView === 'function') {
@@ -5602,54 +5570,47 @@ const currencyLabel = currencyLabels[locale] || 'Change Currency';
     'mortgage-planner': { name: 'Home Mortgage', balance: 250000, rate: 6.8, minimum: 1650, strategy: 'avalanche' }
   };
 
+  /**
+   * Shared prefill-only helper for ALL savings/goal templates.
+   * Populates the Add Savings Goal form without creating or persisting a goal.
+   */
+  function prefillSavingsGoalForm(templateKey: string, fallbackName?: string) {
+    const cfg = SAVINGS_TEMPLATES[templateKey] || {
+      name: fallbackName || 'Savings Goal',
+      target: 5000,
+      current: 0,
+      monthly: 250
+    };
+
+    pendingTemplatePrefillId = templateKey || fallbackName || 'custom';
+
+    const nameEl = (inputGoalName || document.getElementById('input-goal-name')) as HTMLInputElement | null;
+    const targetEl = (inputGoalTarget || document.getElementById('input-goal-target')) as HTMLInputElement | null;
+    const currentEl = (inputGoalCurrent || document.getElementById('input-goal-current')) as HTMLInputElement | null;
+    const monthlyEl = (inputGoalMonthly || document.getElementById('input-goal-monthly')) as HTMLInputElement | null;
+
+    if (nameEl) nameEl.value = cfg.name;
+    if (targetEl) targetEl.value = String(cfg.target);
+    if (currentEl) currentEl.value = String(cfg.current);
+    if (monthlyEl) monthlyEl.value = String(cfg.monthly);
+
+    setTimeout(() => {
+      const formSection = document.getElementById('section-add-goal') || document.getElementById('form-add-goal') || document.getElementById('tab-view-targets');
+      formSection?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      targetEl?.focus();
+    }, 50);
+  }
+
   window.addEventListener('app-track-template', ((e: CustomEvent<any>) => {
     const detail = e.detail;
     if (!detail) return;
     const templateId = detail.id || '';
     const category = detail.category || '';
 
-    // A. Savings Templates -> Targets / Goals tracking interface
+    // A. Savings Templates -> Prefill Targets / Goals form only (never auto-create)
     if (category === 'catSavings' || SAVINGS_TEMPLATES[templateId] || templateId.includes('savings') || templateId.includes('fund') || templateId.includes('retirement') || templateId.includes('ira')) {
       switchTab('targets');
-      const cfg = SAVINGS_TEMPLATES[templateId] || {
-        name: detail.name || 'Savings Goal',
-        target: 5000,
-        current: 0,
-        monthly: 250
-      };
-
-      if (inputGoalName) inputGoalName.value = cfg.name;
-      if (inputGoalTarget) inputGoalTarget.value = String(cfg.target);
-      if (inputGoalCurrent) inputGoalCurrent.value = String(cfg.current);
-      if (inputGoalMonthly) inputGoalMonthly.value = String(cfg.monthly);
-
-      const existingIndex = goals.findIndex(g => g.name.toLowerCase() === cfg.name.toLowerCase());
-      if (existingIndex === -1) {
-        goals.push({
-          id: 'goal_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
-          name: cfg.name,
-          target: cfg.target,
-          current: cfg.current,
-          initialAmount: cfg.current,
-          monthly: cfg.monthly,
-          contributions: []
-        });
-        saveGoalsStorage(goals);
-        renderAll();
-      }
-
-      setTimeout(() => {
-        if (templateId === '10000-savings-challenge') {
-          setManualGoalFormVisibility(false);
-          const gridEl = document.getElementById('goals-container') || document.getElementById('tab-view-targets');
-          gridEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        } else {
-          setManualGoalFormVisibility(true);
-          const el = document.getElementById('section-add-goal') || document.getElementById('tab-view-targets');
-          el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          inputGoalTarget?.focus();
-        }
-      }, 50);
+      prefillSavingsGoalForm(templateId, detail.name);
       return;
     }
 
