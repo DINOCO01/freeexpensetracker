@@ -21,9 +21,9 @@ export const TEMPLATES_DATA: TemplateData[] = [
   {
     id: 'paycheck-budget',
     slug: 'paycheck-budget',
-    title: 'Free Paycheck Budget Spreadsheet 2027 – Sheets',
-    metaDescription: 'Allocate every dollar per pay cycle, track bills, and stop living paycheck to paycheck in Excel & Sheets. Free, no sign-up, works offline.',
-    h1: 'Free Paycheck Budget Spreadsheet Template',
+    title: 'Free Paycheck Budget Template 2027 (Excel & Google Sheets)',
+    metaDescription: 'Download a free paycheck budget template for Excel and Google Sheets. Plan every paycheck, manage bills, track savings, and organize your biweekly budget.',
+    h1: 'Free Paycheck Budget Template for 2027',
     category: 'Budgeting',
     categoryIcon: '💰',
     fileName: '01_US_Paycheck_Budget.xlsx',
@@ -49,12 +49,24 @@ export const TEMPLATES_DATA: TemplateData[] = [
     ],
     faq: [
       {
-        question: 'Does this template work with bi-weekly and semi-monthly pay cycles?',
-        answer: 'Yes. Each row in the Paycheck Budget sheet represents an individual pay cycle. You can log bi-weekly, weekly, or twice-monthly deposits independently.'
+        question: 'How do I create a paycheck budget?',
+        answer: 'Start by writing down your exact net take-home pay and paycheck date, then list every fixed bill due before your next payday. Next, assign realistic amounts for variable expenses like groceries and transportation, set aside savings and debt payments, and verify that your remaining leftover balance equals zero or a planned cash buffer.'
       },
       {
-        question: 'Can I customize the expense categories?',
-        answer: 'Yes. You can edit the column headers or insert rows in Excel or Google Sheets to fit your specific household expenses.'
+        question: 'How do I budget when I get paid biweekly?',
+        answer: 'Base your regular bills and living expenses on two paychecks per four-week cycle rather than assuming every month has only two paydays. Because a year has 26 biweekly paychecks, two months each year bring a third paycheck that you can dedicate directly to emergency savings, sinking funds, or extra debt principal.'
+      },
+      {
+        question: 'Can I use this paycheck budget template in Google Sheets?',
+        answer: 'Yes. You can click Make a Google Sheets Copy directly on this page to open a ready-to-use copy in your own Google Drive, or upload the Excel (.xlsx) file to Google Sheets with all SUM and leftover formulas preserved.'
+      },
+      {
+        question: 'How do I divide each paycheck between bills, savings, and expenses?',
+        answer: 'A practical starting point is the 50/30/20 framework: cover essential bills and minimum debt obligations first, fund savings and extra debt payoff next, and cap discretionary spending with what remains. With a paycheck budget, you match each bill to the specific pay date before it is due.'
+      },
+      {
+        question: 'Is this paycheck budget template free to download?',
+        answer: 'Yes. The Excel (.xlsx) workbook, Google Sheets copy, printable A4 PDF worksheet, and in-browser budget tracker are 100% free with no sign-up or subscription required.'
       }
     ]
   },
